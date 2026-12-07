@@ -15,9 +15,12 @@ Statischer Prototyp der öffentlichen Startseite und des Mitgliederbereichs. Die
 
 Die Anwendung verwendet nur relative Pfade, HTML, CSS und clientseitiges JavaScript. Hash-Routen wie `#login` und `#dashboard` benötigen keine Server-Konfiguration.
 
+Das Favicon wird relativ aus `taekwondo-icon.png` geladen. Die Linkvorschau verweist auf `https://athelia88.github.io/taekwondo-icon.png`; die Bilddatei muss deshalb zusammen mit den übrigen Projektdateien veröffentlicht werden.
+
 ## Enthalten
 
 - responsive Startseite im Stil der Referenzbilder
+- eigenes Taekwondo-Favicon und Linkvorschau über Open-Graph-Metadaten
 - sichtbares Profil-Icon mit Loginbereich
 - aufklappbares Burger-Menü
 - Angebots-, Trainingszeiten- und Kontaktbereich
@@ -54,7 +57,4 @@ Für beide Konten genügt im Prototyp ein beliebiges, nicht leeres Passwort. Die
 - `noels-taekwondo-demo-member-participation`: Teilnahmestatus der fiktiven weiteren Trainingsmitglieder
 - `noels-taekwondo-demo-member-absences`: längerfristige Abwesenheiten der fiktiven weiteren Trainingsmitglieder
 
-Die Daten bleiben im jeweiligen Browserprofil und werden nicht an einen Server übertragen.
-Für die Statusberechnung gilt: längere Abwesenheit vor manueller Entscheidung vor regelmässiger Teilnahme. Vergangene Trainings werden durch spätere Änderungen an der regelmässigen Teilnahme nicht verändert.
-
-Der Prototyp ist ein Schulprojekt und nicht die offizielle Website des Vereins.
+Die Daten bleiben im jeweiligen Browserprofil und werden nicht an einen Server 
