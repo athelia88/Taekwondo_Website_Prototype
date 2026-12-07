@@ -2,6 +2,25 @@ const STUDENT_EMAIL = 'luca.simeon@example.com';
 const TRAINER_EMAIL = 'bunni.kuhn@example.com';
 const SESSION_KEY = 'noels-taekwondo-user';
 const TRAINING_KEY = 'noels-taekwondo-training';
+const PARTICIPATION_KEY = 'noels-taekwondo-participation';
+const ABSENCE_KEY = 'noels-taekwondo-absences';
+const NEXT_TRAINING_DATE = '2026-12-09';
+const MONTH_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const TRAINING_SCHEDULE = {
+  1: [
+    { location: 'Pfäffikon', time: '19:00 Uhr', color: 'pfaeffikon' },
+    { location: 'Gelb', time: '19:15 Uhr', color: 'gelb' },
+  ],
+  2: [],
+  3: [
+    { location: 'Pfäffikon', time: '19:00 Uhr', color: 'pfaeffikon' },
+    { location: 'Turbenthal', time: '14:15 Uhr', color: 'turbenthal' },
+  ],
+  4: [{ location: 'Frauenfeld', time: '18:30 Uhr', color: 'frauenfeld' }],
+  5: [{ location: 'Turbenthal', time: '17:00 Uhr', color: 'turbenthal' }],
+  6: [],
+  0: [],
+};
 
 const siteHeader = document.querySelector('.site-header');
 const publicMain = document.querySelector('body > main');

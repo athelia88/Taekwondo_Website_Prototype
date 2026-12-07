@@ -23,6 +23,10 @@ Die Anwendung verwendet nur relative Pfade, HTML, CSS und clientseitiges JavaScr
 - Angebots-, Trainingszeiten- und Kontaktbereich
 - Schüler-Dashboard mit Trainingsanmeldung, Standortprüfung und Abmeldung
 - Glocken- und Profilmenü sowie vier vorbereitete Dashboard-Bereiche
+- interaktiver Monatskalender mit Standortmarkierungen und Tagesdetails
+- dauerhaft gespeicherte An-, Ab- und Ummeldungen pro Trainingstag
+- gemeinsame Teilnahme-Datenbasis für Dashboard, Kalender und spätere Trainersicht
+- Berücksichtigung gespeicherter längerer Abwesenheiten
 - Trainer-Login mit vorbereiteter Platzhalteransicht
 - reine HTML-, CSS- und JavaScript-Dateien
 
@@ -34,3 +38,11 @@ Die Anwendung verwendet nur relative Pfade, HTML, CSS und clientseitiges JavaScr
 Für beide Konten genügt im Prototyp ein beliebiges, nicht leeres Passwort. Die Anmeldung wird nur im Browser geprüft. Der Trainingsstatus wird lokal im Browser gespeichert. Alle Namen, Konten und internen Inhalte sind fiktive Demo-Daten.
 
 Der Prototyp ist ein Schulprojekt und nicht die offizielle Website des Vereins.
+
+## Lokale Demo-Daten
+
+- `noels-taekwondo-participation`: Teilnahmestatus nach Datum für Dashboard, Kalender und Trainersicht
+- `noels-taekwondo-absences`: längere Abwesenheiten als Liste mit `start`, `end` und optional `reason`
+- `noels-taekwondo-training`: Kompatibilität mit der bestehenden nächsten Trainingseinheit
+
+Die Daten bleiben im jeweiligen Browserprofil und werden nicht an einen Server übertragen.

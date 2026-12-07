@@ -331,7 +331,7 @@
         </article>
 
         <div class="dashboard-grid" aria-label="Weitere Bereiche">
-          <button class="dashboard-tile" type="button" data-coming-soon="Der Trainingskalender wird später ergänzt.">
+            <button class="dashboard-tile" id="open-training-calendar" type="button">
             <span class="tile-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
             </span>
@@ -370,6 +370,80 @@
         </section>
       </main>
     </section>
+
+    <section class="app-screen portal-screen calendar-screen" id="training-calendar" hidden aria-labelledby="calendar-title">
+      <header class="portal-header calendar-header">
+        <button class="calendar-back" type="button" data-dashboard-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          Zum Dashboard
+        </button>
+        <a class="portal-logo calendar-brand" href="#start" data-public-link aria-label="Zur öffentlichen Website">
+          <span class="mini-mark">T</span>
+          <strong>NOËL'S TAEKWONDO</strong>
+        </a>
+        <div class="calendar-header-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+        </div>
+      </header>
+
+      <main class="calendar-main">
+        <div class="calendar-intro">
+          <p class="eyebrow">MEIN TRAINING</p>
+          <h1 id="calendar-title">Trainingskalender</h1>
+          <p>Plane deine kommenden Trainings und behalte deine Teilnahme im Überblick.</p>
+        </div>
+
+        <section class="calendar-card" aria-label="Monatskalender">
+          <div class="calendar-toolbar">
+            <button class="month-step" id="previous-month" type="button" aria-label="Vorheriger Monat">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="calendar-selects">
+              <label class="sr-only" for="calendar-month">Monat</label>
+              <select id="calendar-month" aria-label="Monat auswählen"></select>
+              <label class="sr-only" for="calendar-year">Jahr</label>
+              <select id="calendar-year" aria-label="Jahr auswählen"></select>
+            </div>
+            <button class="month-step" id="next-month" type="button" aria-label="Nächster Monat">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Trainingstage"></div>
+
+          <div class="calendar-legends">
+            <div>
+              <h2>Trainingsstandorte</h2>
+              <div class="legend-row">
+                <span><i class="location-dot location-frauenfeld"></i>Frauenfeld</span>
+                <span><i class="location-dot location-pfaeffikon"></i>Pfäffikon</span>
+                <span><i class="location-dot location-turbenthal"></i>Turbenthal</span>
+              </div>
+            </div>
+            <div>
+              <h2>Teilnahmestatus</h2>
+              <div class="legend-row">
+                <span><i class="status-swatch status-attending">✓</i>Angemeldet</span>
+                <span><i class="status-swatch status-declined">×</i>Abgemeldet</span>
+                <span><i class="status-swatch status-open"></i>Offen</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="calendar-detail" id="calendar-detail" aria-live="polite" aria-labelledby="calendar-detail-title">
+          <div class="calendar-detail-heading">
+            <p class="eyebrow">AUSGEWÄHLTER TAG</p>
+            <h2 id="calendar-detail-title"></h2>
+          </div>
+          <div id="calendar-detail-content"></div>
+        </section>
+      </main>
+    </section>
+
 
     <section class="app-screen portal-screen trainer-screen" id="trainer-dashboard" hidden aria-labelledby="trainer-title">
       <header class="portal-header">
