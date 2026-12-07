@@ -370,7 +370,7 @@ body.portal-active { background: #f3f4f5; }
 .calendar-status-icon.declined { color: #a63e3e; border: 1.5px solid #c65b5b; background: rgba(255,255,255,.65); }
 .calendar-dots { display: flex; flex-wrap: wrap; gap: 6px; min-height: 10px; }
 .location-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
-.location-frauenfeld { background: #b8ba49; }
+.location-frauenfeld { background: #cacd12; }
 .location-pfaeffikon { background: #cf7378; }
 .location-turbenthal { background: #7098c9; }
 .calendar-legends { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 34px; padding-top: 30px; border-top: 1px solid #dfe3e5; }
