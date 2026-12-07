@@ -1,25 +1,36 @@
 # Noël's Taekwondo – Schulprojekt
 
-Statischer Prototyp der öffentlichen Startseite. Die Seite benötigt weder ein Backend noch eine Installation.
+Statischer Prototyp der öffentlichen Startseite und des Mitgliederbereichs. Die Seite benötigt weder ein Backend noch eine Installation.
 
-## Starten
+## Lokal öffnen
 
-Im Projektordner ausführen:
+`index.html` direkt im Browser öffnen. Es ist kein lokaler Server erforderlich.
 
-```powershell
-node preview-server.mjs
-```
+## Über GitHub Pages veröffentlichen
 
-Danach `http://localhost:4173` im Browser öffnen.
+1. Alle Projektdateien in das GitHub-Repository übernehmen.
+2. Unter **Settings → Pages** als Quelle **Deploy from a branch** wählen.
+3. Den gewünschten Branch und den Ordner **/(root)** auswählen.
+4. Speichern und den von GitHub angezeigten Pages-Link öffnen.
 
-Alternativ kann `index.html` direkt im Browser geöffnet werden.
+Die Anwendung verwendet nur relative Pfade, HTML, CSS und clientseitiges JavaScript. Hash-Routen wie `#login` und `#dashboard` benötigen keine Server-Konfiguration.
 
 ## Enthalten
 
 - responsive Startseite im Stil der Referenzbilder
-- sichtbares Profil-Icon mit Platzhalterdialog
+- sichtbares Profil-Icon mit Loginbereich
 - aufklappbares Burger-Menü
 - Angebots-, Trainingszeiten- und Kontaktbereich
+- Schüler-Dashboard mit Trainingsanmeldung, Standortprüfung und Abmeldung
+- Glocken- und Profilmenü sowie vier vorbereitete Dashboard-Bereiche
+- Trainer-Login mit vorbereiteter Platzhalteransicht
 - reine HTML-, CSS- und JavaScript-Dateien
+
+## Demo-Anmeldung
+
+- Schüler: `luca.simeon@example.com`
+- Trainer: `bunni.kuhn@example.com`
+
+Für beide Konten genügt im Prototyp ein beliebiges, nicht leeres Passwort. Die Anmeldung wird nur im Browser geprüft. Der Trainingsstatus wird lokal im Browser gespeichert. Alle Namen, Konten und internen Inhalte sind fiktive Demo-Daten.
 
 Der Prototyp ist ein Schulprojekt und nicht die offizielle Website des Vereins.

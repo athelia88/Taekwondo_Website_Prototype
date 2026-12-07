@@ -6,7 +6,7 @@ const root = new URL('.', import.meta.url).pathname.replace(/^\/(.:)/, '$1');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 
 createServer(async (request, response) => {
-  const path = request.url === '/' ? 'index.html' : request.url.slice(1).split('?')[0];
+  const path = request.url === '/' ? 'TKD_Web.html' : request.url.slice(1).split('?')[0];
   try {
     const content = await readFile(join(root, path));
     response.writeHead(200, { 'Content-Type': types[extname(path)] || 'application/octet-stream' });
