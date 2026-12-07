@@ -4,6 +4,7 @@ const SESSION_KEY = 'noels-taekwondo-user';
 const TRAINING_KEY = 'noels-taekwondo-training';
 const PARTICIPATION_KEY = 'noels-taekwondo-participation';
 const ABSENCE_KEY = 'noels-taekwondo-absences';
+const REGULAR_PARTICIPATION_KEY = 'noels-taekwondo-regular-participation';
 const NEXT_TRAINING_DATE = '2026-12-09';
 const MONTH_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const TRAINING_SCHEDULE = {
@@ -16,7 +17,7 @@ const TRAINING_SCHEDULE = {
     { location: 'Pfäffikon', time: '19:00 Uhr', color: 'pfaeffikon' },
     { location: 'Turbenthal', time: '14:15 Uhr', color: 'turbenthal' },
   ],
-  4: [{ location: 'Frauenfeld', time: '18:30 Uhr', color: 'frauenfeld' }],
+  4: [{ location: 'Gelb', time: '18:30 Uhr', color: 'gelb' }],
   5: [{ location: 'Turbenthal', time: '17:00 Uhr', color: 'turbenthal' }],
   6: [],
   0: [],
@@ -32,8 +33,10 @@ const menuBackdrop = document.querySelector('.menu-backdrop');
 const profileOpeners = document.querySelectorAll('[data-profile-open]');
 const loginScreen = document.querySelector('#login-screen');
 const studentDashboard = document.querySelector('#student-dashboard');
+const trainingCalendar = document.querySelector('#training-calendar');
+const absenceManagement = document.querySelector('#absence-management');
 const trainerDashboard = document.querySelector('#trainer-dashboard');
-const appScreens = [loginScreen, studentDashboard, trainerDashboard];
+const appScreens = [loginScreen, studentDashboard, trainingCalendar, absenceManagement, trainerDashboard];
 
 const loginForm = document.querySelector('#login-form');
 const emailInput = document.querySelector('#login-email');
@@ -56,8 +59,36 @@ const notificationButton = document.querySelector('.notification-button');
 const notificationPanel = document.querySelector('.notification-panel');
 const accountButton = document.querySelector('.account-button');
 const accountPanel = document.querySelector('.account-panel');
+const openCalendarButton = document.querySelector('#open-training-calendar');
+const calendarBackButtons = document.querySelectorAll('[data-dashboard-link]');
+const calendarGrid = document.querySelector('#calendar-grid');
+const calendarMonth = document.querySelector('#calendar-month');
+const calendarYear = document.querySelector('#calendar-year');
+const previousMonthButton = document.querySelector('#previous-month');
+const nextMonthButton = document.querySelector('#next-month');
+const calendarDetailTitle = document.querySelector('#calendar-detail-title');
+const calendarDetailContent = document.querySelector('#calendar-detail-content');
+const openAbsenceButton = document.querySelector('#open-absence-management');
+const regularForm = document.querySelector('#regular-participation-form');
+const regularEnabled = document.querySelector('#regular-enabled');
+const regularStart = document.querySelector('#regular-start');
+const regularEnd = document.querySelector('#regular-end');
+const regularDaysContainer = document.querySelector('#regular-days');
+const regularError = document.querySelector('#regular-error');
+const absenceForm = document.querySelector('#absence-form');
+const absenceStart = document.querySelector('#absence-start');
+const absenceEnd = document.querySelector('#absence-end');
+const absenceReason = document.querySelector('#absence-reason');
+const absenceError = document.querySelector('#absence-error');
+const absenceSubmit = document.querySelector('#absence-submit');
+const absenceEditCancel = document.querySelector('#absence-edit-cancel');
+const plannedAbsenceList = document.querySelector('#planned-absence-list');
+const absenceHistoryBody = document.querySelector('#absence-history-body');
 const toast = document.querySelector('#toast');
 let toastTimer;
+let calendarCursor;
+let selectedCalendarDate;
+let editingAbsenceId = null;
 
 function getCurrentUser() {
   try {
@@ -112,6 +143,26 @@ function renderRoute() {
     }
     showOnly(studentDashboard);
     renderTrainingState();
+    return;
+  }
+
+  if (route === '#calendar') {
+    if (user?.role !== 'student') {
+      window.location.replace('#login');
+      return;
+    }
+    showOnly(trainingCalendar);
+    initializeCalendar();
+    return;
+  }
+
+  if (route === '#absences') {
+    if (user?.role !== 'student') {
+      window.location.replace('#login');
+      return;
+    }
+    showOnly(absenceManagement);
+    initializeAbsenceManagement();
     return;
   }
 
@@ -195,10 +246,71 @@ document.querySelectorAll('[data-logout]').forEach((button) => {
   });
 });
 
+function getParticipationMap() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PARTICIPATION_KEY));
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function setParticipation(dateKey, state) {
+  const participation = getParticipationMap();
+  if (state.status === 'open') {
+    delete participation[dateKey];
+  } else {
+    participation[dateKey] = {
+      ...state,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+  localStorage.setItem(PARTICIPATION_KEY, JSON.stringify(participation));
+
+  if (dateKey === NEXT_TRAINING_DATE) {
+    localStorage.setItem(TRAINING_KEY, JSON.stringify(state));
+  }
+}
+
+function getAbsences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ABSENCE_KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveAbsences(absences) {
+  localStorage.setItem(ABSENCE_KEY, JSON.stringify(absences));
+}
+
+function getRegularSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(REGULAR_PARTICIPATION_KEY));
+    return saved && typeof saved === 'object' ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function getAbsenceForDate(dateKey) {
+  return getAbsences().find((absence) => absence?.start && absence?.end && dateKey >= absence.start && dateKey <= absence.end) || null;
+}
+
 function getTrainingState() {
+  const absence = getAbsenceForDate(NEXT_TRAINING_DATE);
+  if (absence) return { status: 'declined', location: '', source: 'absence', absenceId: absence.id };
+
+  const syncedState = getParticipationMap()[NEXT_TRAINING_DATE];
+  if (syncedState?.status === 'attending' || syncedState?.status === 'declined') return syncedState;
+
   try {
     const saved = JSON.parse(localStorage.getItem(TRAINING_KEY));
-    if (saved?.status === 'attending' || saved?.status === 'declined') return saved;
+    if (saved?.status === 'attending' || saved?.status === 'declined') {
+      setParticipation(NEXT_TRAINING_DATE, saved);
+      return saved;
+    }
   } catch {
     // Invalid local demo data is treated like a fresh state.
   }
@@ -206,7 +318,7 @@ function getTrainingState() {
 }
 
 function saveTrainingState(state) {
-  localStorage.setItem(TRAINING_KEY, JSON.stringify(state));
+  setParticipation(NEXT_TRAINING_DATE, state);
   renderTrainingState();
 }
 
@@ -214,6 +326,7 @@ function renderTrainingState() {
   const state = getTrainingState();
   const isDeclined = state.status === 'declined';
   const isAttending = state.status === 'attending';
+  const isAbsenceLocked = state.source === 'absence';
 
   trainingCard.classList.toggle('is-declined', isDeclined);
   declinedOverlay.hidden = !isDeclined;
@@ -221,7 +334,7 @@ function renderTrainingState() {
   trainingStatus.className = 'training-status';
 
   if (isDeclined) {
-    trainingStatus.textContent = 'Abgemeldet';
+    trainingStatus.textContent = state.source === 'absence' ? 'Längere Abwesenheit' : 'Abgemeldet';
     trainingStatus.classList.add('declined');
   } else if (isAttending) {
     trainingStatus.textContent = `Angemeldet · ${state.location}`;
@@ -231,8 +344,15 @@ function renderTrainingState() {
   }
 
   trainingLocation.value = state.location || '';
-  trainingLocation.disabled = isAttending;
-  joinButton.disabled = isAttending;
+  declinedOverlay.querySelector('strong').textContent = isAbsenceLocked
+    ? 'Du bist für diesen Zeitraum als abwesend eingetragen.'
+    : 'Du bist für dieses Training abgemeldet.';
+  declinedOverlay.querySelector('span').textContent = isAbsenceLocked
+    ? 'Die Teilnahme kann nach dem Bearbeiten oder Löschen der Abwesenheit wieder geändert werden.'
+    : 'Klicke hier, um die Abmeldung zurückzuziehen.';
+  trainingLocation.disabled = isAttending || isAbsenceLocked;
+  joinButton.disabled = isAttending || isAbsenceLocked;
+  declineButton.disabled = isAbsenceLocked;
   joinButton.textContent = isAttending ? 'Angemeldet' : 'Anmelden';
 }
 
@@ -244,7 +364,7 @@ joinButton.addEventListener('click', () => {
     return;
   }
 
-  saveTrainingState({ status: 'attending', location });
+  saveTrainingState({ status: 'attending', location, source: 'manual' });
   showToast(`Du bist für das Training in ${location} angemeldet.`);
 });
 
@@ -253,12 +373,16 @@ trainingLocation.addEventListener('change', () => {
 });
 
 declineButton.addEventListener('click', () => {
-  saveTrainingState({ status: 'declined', location: trainingLocation.value });
+  saveTrainingState({ status: 'declined', location: trainingLocation.value, source: 'manual' });
   showToast('Du wurdest vom Training abgemeldet.');
 });
 
 trainingCard.addEventListener('click', (event) => {
   if (event.target.closest('button, select, label')) return;
+  if (getTrainingState().source === 'absence') {
+    showToast('Dieses Training ist durch eine längere Abwesenheit gesperrt.');
+    return;
+  }
   if (getTrainingState().status === 'declined') resetDialog.showModal();
 });
 
@@ -295,6 +419,592 @@ accountButton.addEventListener('click', (event) => {
 
 notificationPanel.addEventListener('click', (event) => event.stopPropagation());
 accountPanel.addEventListener('click', (event) => event.stopPropagation());
+
+openCalendarButton.addEventListener('click', () => {
+  window.location.hash = '#calendar';
+});
+
+calendarBackButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    window.location.hash = '#dashboard';
+  });
+});
+
+function formatDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function parseDateKey(dateKey) {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function todayAtMidnight() {
+  const today = new Date();
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate());
+}
+
+function isPastDate(date) {
+  return date < todayAtMidnight();
+}
+
+function getTrainingsForDate(date) {
+  return TRAINING_SCHEDULE[date.getDay()] || [];
+}
+
+function findNextTrainingDate() {
+  const date = todayAtMidnight();
+  for (let index = 0; index < 90; index += 1) {
+    if (getTrainingsForDate(date).length > 0) return new Date(date);
+    date.setDate(date.getDate() + 1);
+  }
+  return todayAtMidnight();
+}
+
+function findFirstTrainingInMonth(year, month) {
+  const days = new Date(year, month + 1, 0).getDate();
+  for (let day = 1; day <= days; day += 1) {
+    const date = new Date(year, month, day);
+    if (getTrainingsForDate(date).length > 0) return date;
+  }
+  return new Date(year, month, 1);
+}
+
+function escapeHTML(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+function initializeCalendar() {
+  if (!selectedCalendarDate) {
+    selectedCalendarDate = findNextTrainingDate();
+    calendarCursor = new Date(selectedCalendarDate.getFullYear(), selectedCalendarDate.getMonth(), 1);
+  }
+
+  if (calendarMonth.options.length === 0) {
+    MONTH_NAMES.forEach((month, index) => {
+      calendarMonth.add(new Option(month, String(index)));
+    });
+
+    const currentYear = new Date().getFullYear();
+    const firstYear = Math.min(2025, currentYear - 2);
+    const lastYear = Math.max(2032, currentYear + 5);
+    for (let year = firstYear; year <= lastYear; year += 1) {
+      calendarYear.add(new Option(String(year), String(year)));
+    }
+  }
+
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const year = calendarCursor.getFullYear();
+  const month = calendarCursor.getMonth();
+  const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const previousMonthDays = new Date(year, month, 0).getDate();
+  const participation = getParticipationMap();
+
+  calendarMonth.value = String(month);
+  calendarYear.value = String(year);
+  calendarGrid.innerHTML = '';
+
+  for (let cell = 0; cell < 42; cell += 1) {
+    let day;
+    let cellDate;
+    let outsideMonth = false;
+
+    if (cell < firstWeekday) {
+      day = previousMonthDays - firstWeekday + cell + 1;
+      cellDate = new Date(year, month - 1, day);
+      outsideMonth = true;
+    } else if (cell >= firstWeekday + daysInMonth) {
+      day = cell - firstWeekday - daysInMonth + 1;
+      cellDate = new Date(year, month + 1, day);
+      outsideMonth = true;
+    } else {
+      day = cell - firstWeekday + 1;
+      cellDate = new Date(year, month, day);
+    }
+
+    const dateKey = formatDateKey(cellDate);
+    const trainings = getTrainingsForDate(cellDate);
+    const absence = getAbsenceForDate(dateKey);
+    const state = participation[dateKey];
+    const status = absence ? 'declined' : state?.status;
+    const isSelected = !outsideMonth && dateKey === formatDateKey(selectedCalendarDate);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'calendar-day';
+    button.setAttribute('role', 'gridcell');
+    button.setAttribute('aria-label', `${day}. ${MONTH_NAMES[cellDate.getMonth()]} ${cellDate.getFullYear()}`);
+
+    if (outsideMonth) {
+      button.classList.add('outside-month');
+      button.disabled = true;
+    } else {
+      button.dataset.date = dateKey;
+    }
+    if (isSelected) button.classList.add('is-selected');
+    if (isPastDate(cellDate)) button.classList.add('is-past');
+    if (status === 'attending') button.classList.add('is-attending');
+    if (status === 'declined') button.classList.add('is-declined');
+
+    const statusIcon = status === 'attending'
+      ? '<span class="calendar-status-icon attending" aria-label="Angemeldet">✓</span>'
+      : status === 'declined'
+        ? '<span class="calendar-status-icon declined" aria-label="Abgemeldet">×</span>'
+        : '';
+    const dots = trainings
+      .map((training) => `<i class="location-dot location-${training.color}" title="${escapeHTML(training.location)}"></i>`)
+      .join('');
+
+    button.innerHTML = `
+      <span class="calendar-day-top"><span class="calendar-day-number">${day}</span>${statusIcon}</span>
+      <span class="calendar-dots" aria-label="${trainings.length ? 'Trainings vorhanden' : 'Keine Trainings'}">${dots}</span>
+    `;
+    calendarGrid.append(button);
+  }
+
+  renderCalendarDetail();
+}
+
+function renderCalendarDetail() {
+  const dateKey = formatDateKey(selectedCalendarDate);
+  const trainings = getTrainingsForDate(selectedCalendarDate);
+  const participation = getParticipationMap()[dateKey] || { status: 'open', location: '', time: '' };
+  const absence = getAbsenceForDate(dateKey);
+  const isPast = isPastDate(selectedCalendarDate);
+
+  calendarDetailTitle.textContent = new Intl.DateTimeFormat('de-CH', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(selectedCalendarDate);
+
+  if (trainings.length === 0) {
+    calendarDetailContent.innerHTML = '<div class="calendar-empty"><strong>Trainingsfreier Tag</strong><br />An diesem Tag finden keine regulären Trainings statt.</div>';
+    return;
+  }
+
+  const absenceMarkup = absence
+    ? `<div class="calendar-absence-note"><strong>Längere Abwesenheit gespeichert</strong><br />${escapeHTML(absence.reason || 'Für diesen Zeitraum bist du als abwesend eingetragen.')} Änderungen sind während der Abwesenheit gesperrt.</div>`
+    : '';
+
+  const trainingMarkup = trainings.map((training) => {
+    const selected = !absence && participation.status === 'attending'
+      && participation.location === training.location
+      && (!participation.time || participation.time === training.time);
+    const declined = Boolean(absence) || (participation.status === 'declined'
+      && (!participation.location || participation.location === training.location));
+    const otherSelection = participation.status === 'attending' && !selected;
+    let stateMarkup = '';
+    let iconMarkup = '';
+    let buttonLabel = otherSelection ? 'Anmeldung zu diesem Standort ändern' : 'Für dieses Training anmelden';
+    let action = 'join';
+    let buttonClass = 'calendar-training-action primary';
+
+    if (selected) {
+      stateMarkup = '<p class="calendar-registration-state">✓ Du bist angemeldet.</p>';
+      iconMarkup = '<span class="calendar-item-icon" aria-label="Angemeldet">✓</span>';
+      buttonLabel = 'Vom Training abmelden';
+      action = 'decline';
+      buttonClass = 'calendar-training-action danger';
+    } else if (declined) {
+      stateMarkup = '<p class="calendar-registration-state declined">× Du bist abgemeldet.</p>';
+      iconMarkup = '<span class="calendar-item-icon declined" aria-label="Abgemeldet">×</span>';
+      buttonLabel = 'Erneut für dieses Training anmelden';
+    }
+
+    const locked = isPast || Boolean(absence);
+    if (isPast) buttonLabel = 'Vergangenes Training';
+    if (absence) buttonLabel = 'Durch Abwesenheit gesperrt';
+
+    return `
+      <article class="calendar-training-item${selected ? ' selected-training' : ''}${declined ? ' declined-training' : ''}">
+        <div>
+          <h3 class="calendar-training-location"><i class="location-dot location-${training.color}"></i>${escapeHTML(training.location)}</h3>
+          <p>Taekwondo-Training</p>
+          <p class="calendar-training-time">${escapeHTML(training.time)}</p>
+          ${stateMarkup}
+        </div>
+        ${iconMarkup}
+        <button class="${buttonClass}" type="button" data-calendar-action="${action}" data-date="${dateKey}" data-location="${escapeHTML(training.location)}" data-time="${escapeHTML(training.time)}"${locked ? ' disabled' : ''}>${buttonLabel}</button>
+      </article>
+    `;
+  }).join('');
+
+  calendarDetailContent.innerHTML = `
+    ${absenceMarkup}
+    <div class="calendar-training-list">${trainingMarkup}</div>
+    ${isPast ? '<p class="past-training-note">Vergangene Trainings können eingesehen, aber nicht nachträglich verändert werden.</p>' : ''}
+  `;
+}
+
+function selectCalendarMonth(year, month) {
+  calendarCursor = new Date(year, month, 1);
+  selectedCalendarDate = findFirstTrainingInMonth(year, month);
+  renderCalendar();
+}
+
+previousMonthButton.addEventListener('click', () => {
+  selectCalendarMonth(calendarCursor.getFullYear(), calendarCursor.getMonth() - 1);
+});
+
+nextMonthButton.addEventListener('click', () => {
+  selectCalendarMonth(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1);
+});
+
+calendarMonth.addEventListener('change', () => {
+  selectCalendarMonth(Number(calendarYear.value), Number(calendarMonth.value));
+});
+
+calendarYear.addEventListener('change', () => {
+  selectCalendarMonth(Number(calendarYear.value), Number(calendarMonth.value));
+});
+
+calendarGrid.addEventListener('click', (event) => {
+  const day = event.target.closest('[data-date]');
+  if (!day) return;
+  selectedCalendarDate = parseDateKey(day.dataset.date);
+  renderCalendar();
+});
+
+calendarDetailContent.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-calendar-action]');
+  if (!button || button.disabled) return;
+
+  const state = {
+    status: button.dataset.calendarAction === 'join' ? 'attending' : 'declined',
+    location: button.dataset.location,
+    time: button.dataset.time,
+    source: 'manual',
+  };
+  setParticipation(button.dataset.date, state);
+  renderCalendar();
+
+  if (state.status === 'attending') {
+    showToast(`Anmeldung für ${state.location} um ${state.time} gespeichert.`);
+  } else {
+    showToast(`Du bist vom Training in ${state.location} abgemeldet.`);
+  }
+});
+
+openAbsenceButton.addEventListener('click', () => {
+  window.location.hash = '#absences';
+});
+
+function renderRegularDayRows() {
+  const dayNames = { 1: 'Montag', 3: 'Mittwoch', 4: 'Donnerstag', 5: 'Freitag' };
+  regularDaysContainer.innerHTML = Object.entries(dayNames).map(([day, name]) => {
+    const locations = TRAINING_SCHEDULE[day]
+      .map((training) => training.location)
+      .filter((location, index, values) => values.indexOf(location) === index);
+    return `
+      <div class="regular-day-row" data-regular-day="${day}">
+        <label class="regular-day-toggle">
+          <input type="checkbox" data-day-enabled="${day}" />
+          <span class="custom-check" aria-hidden="true">✓</span>
+          <span>${name}</span>
+        </label>
+        <select data-day-location="${day}" aria-label="Trainingsstandort für ${name}" disabled>
+          ${locations.map((location) => `<option value="${escapeHTML(location)}">${escapeHTML(location)}</option>`).join('')}
+        </select>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateRegularControls() {
+  const enabled = regularEnabled.checked;
+  regularStart.disabled = !enabled;
+  regularEnd.disabled = !enabled;
+  regularDaysContainer.querySelectorAll('[data-day-enabled]').forEach((checkbox) => {
+    checkbox.disabled = !enabled;
+    const select = regularDaysContainer.querySelector(`[data-day-location="${checkbox.dataset.dayEnabled}"]`);
+    select.disabled = !enabled || !checkbox.checked;
+  });
+}
+
+function defaultRegularDates() {
+  const start = todayAtMidnight();
+  const end = new Date(start);
+  end.setFullYear(end.getFullYear() + 1);
+  return { start: formatDateKey(start), end: formatDateKey(end) };
+}
+
+function populateRegularForm() {
+  const defaults = defaultRegularDates();
+  const settings = getRegularSettings() || { enabled: false, start: defaults.start, end: defaults.end, days: {} };
+  regularEnabled.checked = Boolean(settings.enabled);
+  regularStart.value = settings.start || defaults.start;
+  regularEnd.value = settings.end || defaults.end;
+
+  regularDaysContainer.querySelectorAll('[data-day-enabled]').forEach((checkbox) => {
+    const savedDay = settings.days?.[checkbox.dataset.dayEnabled];
+    checkbox.checked = Boolean(savedDay);
+    const select = regularDaysContainer.querySelector(`[data-day-location="${checkbox.dataset.dayEnabled}"]`);
+    if (savedDay?.location) select.value = savedDay.location;
+  });
+  updateRegularControls();
+}
+
+function applyRegularPlan(settings) {
+  const participation = getParticipationMap();
+  const todayKey = formatDateKey(todayAtMidnight());
+
+  Object.entries(participation).forEach(([dateKey, state]) => {
+    if (state?.source === 'regular' && dateKey >= todayKey) delete participation[dateKey];
+  });
+
+  if (settings.enabled) {
+    const date = parseDateKey(settings.start);
+    const end = parseDateKey(settings.end);
+    while (date <= end) {
+      const dateKey = formatDateKey(date);
+      const plannedDay = settings.days?.[String(date.getDay())];
+      if (dateKey >= todayKey && plannedDay && participation[dateKey]?.source !== 'manual') {
+        const training = getTrainingsForDate(date).find((item) => item.location === plannedDay.location);
+        if (training) {
+          participation[dateKey] = {
+            status: 'attending',
+            location: training.location,
+            time: training.time,
+            source: 'regular',
+            updatedAt: new Date().toISOString(),
+          };
+        }
+      }
+      date.setDate(date.getDate() + 1);
+    }
+  }
+
+  localStorage.setItem(PARTICIPATION_KEY, JSON.stringify(participation));
+  if (participation[NEXT_TRAINING_DATE]) {
+    localStorage.setItem(TRAINING_KEY, JSON.stringify(participation[NEXT_TRAINING_DATE]));
+  } else {
+    try {
+      const legacy = JSON.parse(localStorage.getItem(TRAINING_KEY));
+      if (legacy?.source === 'regular') localStorage.removeItem(TRAINING_KEY);
+    } catch {
+      localStorage.removeItem(TRAINING_KEY);
+    }
+  }
+}
+
+function initializeAbsenceManagement() {
+  if (regularDaysContainer.children.length === 0) renderRegularDayRows();
+  populateRegularForm();
+  renderPlannedAbsences();
+  renderAbsenceHistory();
+
+  if (!absenceStart.value || !absenceEnd.value) {
+    const start = todayAtMidnight();
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+    absenceStart.value = formatDateKey(start);
+    absenceEnd.value = formatDateKey(end);
+  }
+}
+
+regularEnabled.addEventListener('change', updateRegularControls);
+regularDaysContainer.addEventListener('change', (event) => {
+  if (event.target.matches('[data-day-enabled]')) updateRegularControls();
+});
+
+regularForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  regularError.hidden = true;
+  const enabled = regularEnabled.checked;
+  const start = regularStart.value;
+  const end = regularEnd.value;
+  const days = {};
+
+  regularDaysContainer.querySelectorAll('[data-day-enabled]').forEach((checkbox) => {
+    if (!checkbox.checked) return;
+    const day = checkbox.dataset.dayEnabled;
+    const select = regularDaysContainer.querySelector(`[data-day-location="${day}"]`);
+    days[day] = { location: select.value };
+  });
+
+  if (enabled && (!start || !end || start > end)) {
+    regularError.textContent = 'Bitte gib einen gültigen Zeitraum für die regelmässige Teilnahme ein.';
+    regularError.hidden = false;
+    return;
+  }
+  if (enabled && Object.keys(days).length === 0) {
+    regularError.textContent = 'Bitte wähle mindestens einen regulären Trainingstag aus.';
+    regularError.hidden = false;
+    return;
+  }
+
+  const settings = { enabled, start, end, days, updatedAt: new Date().toISOString() };
+  localStorage.setItem(REGULAR_PARTICIPATION_KEY, JSON.stringify(settings));
+  applyRegularPlan(settings);
+  showToast(enabled ? 'Regelmässige Teilnahme wurde gespeichert.' : 'Automatische Anmeldung wurde deaktiviert.');
+});
+
+function absenceOverlaps(start, end, ignoredId = null) {
+  return getAbsences().some((absence) => absence.id !== ignoredId && start <= absence.end && end >= absence.start);
+}
+
+function resetAbsenceForm() {
+  editingAbsenceId = null;
+  absenceForm.reset();
+  absenceSubmit.textContent = 'Abwesenheit erfassen';
+  absenceEditCancel.hidden = true;
+  absenceError.hidden = true;
+  const start = todayAtMidnight();
+  const end = new Date(start);
+  end.setDate(end.getDate() + 7);
+  absenceStart.value = formatDateKey(start);
+  absenceEnd.value = formatDateKey(end);
+}
+
+absenceForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const start = absenceStart.value;
+  const end = absenceEnd.value;
+  absenceError.hidden = true;
+
+  if (!start || !end || start > end) {
+    absenceError.textContent = 'Das Enddatum muss am oder nach dem Startdatum liegen.';
+    absenceError.hidden = false;
+    return;
+  }
+  if (absenceOverlaps(start, end, editingAbsenceId)) {
+    absenceError.textContent = 'Dieser Zeitraum überschneidet sich mit einer bereits geplanten Abwesenheit.';
+    absenceError.hidden = false;
+    return;
+  }
+
+  const absences = getAbsences();
+  const record = {
+    id: editingAbsenceId || `absence-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+    start,
+    end,
+    reason: absenceReason.value,
+    updatedAt: new Date().toISOString(),
+  };
+  const existingIndex = absences.findIndex((absence) => absence.id === editingAbsenceId);
+  if (existingIndex >= 0) absences[existingIndex] = record;
+  else absences.push(record);
+  saveAbsences(absences);
+  resetAbsenceForm();
+  renderPlannedAbsences();
+  renderAbsenceHistory();
+  showToast(existingIndex >= 0 ? 'Abwesenheit wurde aktualisiert.' : 'Abwesenheit wurde erfolgreich registriert.');
+});
+
+absenceEditCancel.addEventListener('click', resetAbsenceForm);
+
+function formatDisplayDate(dateKey) {
+  return new Intl.DateTimeFormat('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(parseDateKey(dateKey));
+}
+
+function renderPlannedAbsences() {
+  const todayKey = formatDateKey(todayAtMidnight());
+  const planned = getAbsences()
+    .filter((absence) => absence.end >= todayKey)
+    .sort((a, b) => a.start.localeCompare(b.start));
+
+  if (planned.length === 0) {
+    plannedAbsenceList.innerHTML = '<div class="empty-list">Keine zukünftigen Abwesenheiten geplant.</div>';
+    return;
+  }
+
+  plannedAbsenceList.innerHTML = planned.map((absence) => `
+    <article class="planned-absence-item">
+      <span class="planned-absence-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l6 6M15 14l-6 6"/></svg></span>
+      <div><strong>${formatDisplayDate(absence.start)} – ${formatDisplayDate(absence.end)}</strong><span>${escapeHTML(absence.reason || 'Keine Angabe')}</span></div>
+      <div class="planned-absence-actions">
+        <button type="button" data-edit-absence="${absence.id}" aria-label="Abwesenheit bearbeiten"><svg viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/></svg></button>
+        <button type="button" data-delete-absence="${absence.id}" aria-label="Abwesenheit löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/></svg></button>
+      </div>
+    </article>
+  `).join('');
+}
+
+plannedAbsenceList.addEventListener('click', (event) => {
+  const editButton = event.target.closest('[data-edit-absence]');
+  const deleteButton = event.target.closest('[data-delete-absence]');
+
+  if (editButton) {
+    const absence = getAbsences().find((item) => item.id === editButton.dataset.editAbsence);
+    if (!absence) return;
+    editingAbsenceId = absence.id;
+    absenceStart.value = absence.start;
+    absenceEnd.value = absence.end;
+    absenceReason.value = absence.reason || '';
+    absenceSubmit.textContent = 'Änderungen speichern';
+    absenceEditCancel.hidden = false;
+    document.querySelector('#absence-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  if (deleteButton) {
+    const remaining = getAbsences().filter((absence) => absence.id !== deleteButton.dataset.deleteAbsence);
+    saveAbsences(remaining);
+    if (editingAbsenceId === deleteButton.dataset.deleteAbsence) resetAbsenceForm();
+    renderPlannedAbsences();
+    renderAbsenceHistory();
+    showToast('Abwesenheit wurde gelöscht. Die ursprüngliche Teilnahmeplanung gilt wieder.');
+  }
+});
+
+function getAbsenceHistory() {
+  const todayKey = formatDateKey(todayAtMidnight());
+  const entries = [];
+  const seen = new Set();
+
+  Object.entries(getParticipationMap()).forEach(([dateKey, state]) => {
+    if (dateKey >= todayKey || state?.status !== 'declined') return;
+    const key = `${dateKey}-${state.location || 'Kein Standort'}`;
+    seen.add(key);
+    entries.push({ date: dateKey, location: state.location || 'Kein Standort', status: 'Abgemeldet', demo: false });
+  });
+
+  getAbsences().forEach((absence) => {
+    let date = parseDateKey(absence.start);
+    const yesterday = todayAtMidnight();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const end = parseDateKey(absence.end < todayKey ? absence.end : formatDateKey(yesterday));
+    while (date <= end) {
+      const dateKey = formatDateKey(date);
+      getTrainingsForDate(date).forEach((training) => {
+        const key = `${dateKey}-${training.location}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          entries.push({ date: dateKey, location: training.location, status: 'Abgemeldet', demo: false });
+        }
+      });
+      date.setDate(date.getDate() + 1);
+    }
+  });
+
+  if (entries.length === 0) {
+    return [
+      { date: '2026-12-02', location: 'Pfäffikon', status: 'Abgemeldet', demo: true },
+      { date: '2026-11-23', location: 'Gelb', status: 'Abgemeldet', demo: true },
+      { date: '2026-11-18', location: 'Turbenthal', status: 'Abgemeldet', demo: true },
+      { date: '2026-11-05', location: 'Gelb', status: 'Abgemeldet', demo: true },
+    ];
+  }
+  return entries.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function renderAbsenceHistory() {
+  absenceHistoryBody.innerHTML = getAbsenceHistory().map((entry) => `
+    <tr><td>${formatDisplayDate(entry.date)}</td><td>${escapeHTML(entry.location)}</td><td>${entry.status}${entry.demo ? '<span class="demo-history-label">DEMO</span>' : ''}</td></tr>
+  `).join('');
+}
 
 document.querySelectorAll('[data-coming-soon]').forEach((button) => {
   button.addEventListener('click', () => showToast(button.dataset.comingSoon));

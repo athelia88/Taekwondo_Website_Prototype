@@ -331,13 +331,13 @@
         </article>
 
         <div class="dashboard-grid" aria-label="Weitere Bereiche">
-            <button class="dashboard-tile" id="open-training-calendar" type="button">
+          <button class="dashboard-tile" id="open-training-calendar" type="button">
             <span class="tile-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
             </span>
             <span><strong>Trainingskalender</strong><small>Alle kommenden Trainings</small></span>
           </button>
-          <button class="dashboard-tile" type="button" data-coming-soon="Die Abwesenheitsverwaltung wird später ergänzt.">
+          <button class="dashboard-tile" id="open-absence-management" type="button">
             <span class="tile-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l6 6M15 14l-6 6"/></svg>
             </span>
@@ -364,7 +364,7 @@
           <div>
             <p class="announcement-meta">AKTUELLE MITTEILUNG · 7. DEZEMBER 2026</p>
             <h2 id="announcement-title">Gurt-Prüfung 10.12.2026</h2>
-            <p>Dobok gewaschen und gebügelt mitnehmen und Geld mitbringen.</p>
+            <p>Dobok gewaschen mitnehmen und Geld mitbringen.</p>
             <span>Mitteilung des Trainerteams</span>
           </div>
         </section>
@@ -418,7 +418,7 @@
             <div>
               <h2>Trainingsstandorte</h2>
               <div class="legend-row">
-                <span><i class="location-dot location-frauenfeld"></i>Frauenfeld</span>
+                <span><i class="location-dot location-gelb"></i>Gelb</span>
                 <span><i class="location-dot location-pfaeffikon"></i>Pfäffikon</span>
                 <span><i class="location-dot location-turbenthal"></i>Turbenthal</span>
               </div>
@@ -444,6 +444,111 @@
       </main>
     </section>
 
+    <section class="app-screen portal-screen absence-screen" id="absence-management" hidden aria-labelledby="absence-title">
+      <header class="portal-header calendar-header">
+        <button class="calendar-back" type="button" data-dashboard-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          Zum Dashboard
+        </button>
+        <a class="portal-logo calendar-brand" href="#start" data-public-link aria-label="Zur öffentlichen Website">
+          <span class="mini-mark">T</span>
+          <strong>NOËL'S TAEKWONDO</strong>
+        </a>
+        <div class="calendar-header-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l6 6M15 14l-6 6"/></svg>
+        </div>
+      </header>
+
+      <main class="absence-main">
+        <div class="calendar-intro">
+          <p class="eyebrow">MEINE TEILNAHME</p>
+          <h1 id="absence-title">Abwesenheiten</h1>
+          <p>Verwalte deine regelmässige Teilnahme und plane zukünftige Abwesenheiten.</p>
+        </div>
+
+        <section class="absence-card" aria-labelledby="regular-title">
+          <div class="absence-section-heading">
+            <span class="absence-heading-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15l2.3 2.3L16 12"/></svg>
+            </span>
+            <div><h2 id="regular-title">Regelmässige Teilnahme</h2><p>Lege fest, wann und wo du normalerweise trainierst.</p></div>
+          </div>
+
+          <form id="regular-participation-form" novalidate>
+            <label class="switch-row" for="regular-enabled">
+              <input id="regular-enabled" type="checkbox" />
+              <span class="custom-check" aria-hidden="true">✓</span>
+              <span><strong>Automatische Anmeldung aktivieren</strong><small>Zukünftige Trainings werden gemäss deiner Auswahl vorgemerkt.</small></span>
+            </label>
+
+            <div class="absence-date-grid">
+              <label>Gültig ab<input id="regular-start" type="date" required /></label>
+              <label>Gültig bis<input id="regular-end" type="date" required /></label>
+            </div>
+
+            <div class="regular-days" id="regular-days" aria-label="Reguläre Trainingstage"></div>
+            <p class="form-error" id="regular-error" role="alert" hidden></p>
+            <button class="absence-primary-button" type="submit">Einstellungen speichern</button>
+            <p class="form-note">Einzelne Trainings kannst du im Trainingskalender weiterhin manuell absagen.</p>
+          </form>
+        </section>
+
+        <section class="absence-card" id="absence-form-card" aria-labelledby="long-absence-title">
+          <div class="absence-section-heading">
+            <span class="absence-heading-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+            </span>
+            <div><h2 id="long-absence-title">Längere Abwesenheit erfassen</h2><p>Melde dich für einen Zeitraum vom regulären Training ab.</p></div>
+          </div>
+
+          <form id="absence-form" novalidate>
+            <div class="absence-date-grid">
+              <label>Von<input id="absence-start" type="date" required /></label>
+              <label>Bis<input id="absence-end" type="date" required /></label>
+            </div>
+            <label class="absence-reason-label" for="absence-reason">Grund <span>(freiwillig)</span></label>
+            <select id="absence-reason">
+              <option value="">Keine Angabe</option>
+              <option value="Ferien">Ferien</option>
+              <option value="Persönliche Gründe">Persönliche Gründe</option>
+              <option value="Gesundheitliche Gründe">Gesundheitliche Gründe</option>
+              <option value="Sonstiges">Sonstiges</option>
+            </select>
+            <p class="privacy-note">Bitte erfasse keine detaillierten medizinischen oder persönlichen Informationen.</p>
+            <p class="form-error" id="absence-error" role="alert" hidden></p>
+            <div class="absence-form-actions">
+              <button class="absence-primary-button" id="absence-submit" type="submit">Abwesenheit erfassen</button>
+              <button class="absence-secondary-button" id="absence-edit-cancel" type="button" hidden>Bearbeitung abbrechen</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="absence-card" aria-labelledby="planned-title">
+          <div class="absence-section-heading compact">
+            <span class="absence-heading-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l6 6M15 14l-6 6"/></svg>
+            </span>
+            <div><h2 id="planned-title">Geplante Abwesenheiten</h2><p>Zukünftige und laufende Zeiträume.</p></div>
+          </div>
+          <div class="planned-absence-list" id="planned-absence-list"></div>
+        </section>
+
+        <section class="absence-card" aria-labelledby="history-title">
+          <div class="absence-section-heading compact">
+            <span class="absence-heading-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+            </span>
+            <div><h2 id="history-title">Abwesenheitsverlauf</h2><p>Vergangene Abmeldungen in chronologischer Reihenfolge.</p></div>
+          </div>
+          <div class="absence-table-wrap">
+            <table class="absence-history-table">
+              <thead><tr><th>Datum</th><th>Trainingsstandort</th><th>Status</th></tr></thead>
+              <tbody id="absence-history-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </section>
 
     <section class="app-screen portal-screen trainer-screen" id="trainer-dashboard" hidden aria-labelledby="trainer-title">
       <header class="portal-header">
