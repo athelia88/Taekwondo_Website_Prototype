@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Noël's Taekwondo – Training für Kinder, Jugendliche und Erwachsene in Frauenfeld, Turbenthal und Pfäffikon ZH."
+    />
+    <title>Noël's Taekwondo</title>
+    <link rel="stylesheet" href="TKD_Design.css" />
+  </head>
+  <body>
+    <header class="site-header" id="start">
+      <a class="brand" href="#start" aria-label="Noël's Taekwondo – Startseite">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 80 80" role="img">
+            <circle cx="40" cy="40" r="38" fill="currentColor" />
+            <circle cx="26" cy="26" r="4.5" fill="#111820" />
+            <path d="M29 30 43 37 60 25l3 5-17 17-9-3-7 23-7-2 5-24-11 12-4-4z" fill="#111820" />
+            <path d="M41 36 67 31l1 6-25 7z" fill="#111820" />
+          </svg>
+        </span>
+        <span class="brand-name">NOËL'S<br /><strong>TAEKWONDO</strong></span>
+      </a>
+
+      <div class="header-actions">
+        <button class="profile-button" type="button" aria-label="Profil öffnen" data-profile-open>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7" />
+          </svg>
+          <span>Profil</span>
+        </button>
+        <button class="menu-button" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="main-menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="main-menu" id="main-menu" aria-hidden="true">
+      <button class="menu-close" type="button" aria-label="Menü schließen">×</button>
+      <p class="menu-eyebrow">NOËL'S TAEKWONDO</p>
+      <a href="#start">Startseite</a>
+      <a href="#angebot">Unser Training</a>
+      <a href="#zeiten">Trainingszeiten</a>
+      <a href="#kontakt">Kontakt</a>
+      <button class="menu-profile" type="button" data-profile-open>Zum Profil</button>
+    </nav>
+    <div class="menu-backdrop" hidden></div>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-pattern" aria-hidden="true"></div>
+        <div class="hero-kick" aria-hidden="true">
+          <svg viewBox="0 0 420 420">
+            <circle cx="175" cy="95" r="34" />
+            <path d="M140 137c27-24 70-18 88 13l33 59-41 25-32-44-10 90-58-1 16-92-66 50-30-38z" />
+            <path d="m221 157 157-55 12 30-142 79z" />
+            <path d="m148 267-38 116-42-15 29-120z" />
+          </svg>
+        </div>
+        <div class="hero-content">
+          <p class="eyebrow">TAEKWONDO · GEMEINSCHAFT · STÄRKE</p>
+          <h1 id="hero-title">Mehr als<br /><span>nur Sport.</span></h1>
+          <p class="hero-copy">
+            Entwickle Selbstvertrauen, Disziplin und Stärke – in einem Team, das dich fordert und unterstützt.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#kontakt">Probetraining</a>
+            <a class="text-link" href="#angebot">Training entdecken</a>
+          </div>
+        </div>
+        <div class="hero-values" aria-label="Unsere Grundsätze">
+          <span>Höflichkeit</span>
+          <span>Rechtschaffenheit</span>
+          <span>Durchhaltevermögen</span>
+          <span>Selbstdisziplin</span>
+          <span>Unbezwingbarer Wille</span>
+        </div>
+      </section>
+
+      <section class="intro section" id="angebot">
+        <div class="section-heading">
+          <p class="eyebrow">EIN SPORT FÜR JEDES ALTER</p>
+          <h2>Wachse über dich hinaus.</h2>
+          <p>
+            Taekwondo verbindet Bewegung, Konzentration und Respekt. Bei uns trainieren Einsteiger und Fortgeschrittene
+            gemeinsam in einer motivierenden Atmosphäre.
+          </p>
+        </div>
+        <div class="training-grid">
+          <article class="training-card training-card-yellow">
+            <span class="card-number">01</span>
+            <div>
+              <p class="card-label">6–11 Jahre</p>
+              <h3>Kinder</h3>
+              <p>Spielerisch Koordination, Mut und einen respektvollen Umgang entwickeln.</p>
+            </div>
+          </article>
+          <article class="training-card training-card-dark">
+            <span class="card-number">02</span>
+            <div>
+              <p class="card-label">12–16 Jahre</p>
+              <h3>Jugendliche</h3>
+              <p>Kraft, Technik und mentale Stärke in einer dynamischen Gruppe aufbauen.</p>
+            </div>
+          </article>
+          <article class="training-card training-card-light">
+            <span class="card-number">03</span>
+            <div>
+              <p class="card-label">Ab 16 Jahren</p>
+              <h3>Erwachsene</h3>
+              <p>Fitness verbessern, den Alltag abschalten und neue Ziele erreichen.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="times section" id="zeiten">
+        <div class="times-title">
+          <p class="eyebrow">DREI DOJANGS · EIN TEAM</p>
+          <h2>Trainingszeiten</h2>
+          <p>Finde das passende Training an einem unserer drei Standorte.</p>
+        </div>
+        <div class="schedule" role="table" aria-label="Trainingszeiten">
+          <div class="schedule-row schedule-head" role="row">
+            <span role="columnheader">Dojang</span>
+            <span role="columnheader">Montag</span>
+            <span role="columnheader">Mittwoch</span>
+            <span role="columnheader">Freitag</span>
+          </div>
+          <div class="schedule-row" role="row">
+            <div role="cell"><strong>Frauenfeld</strong><small>Musterweg 12 · Demo-Adresse</small></div>
+            <span role="cell"><b class="group-kids">K</b> 17:45<br /><b class="group-youth">J</b><b class="group-adults">E</b> 19:15</span>
+            <span role="cell">—</span>
+            <span role="cell"><b class="group-kids">K</b><b class="group-youth">J</b><b class="group-adults">E</b> 18:30</span>
+          </div>
+          <div class="schedule-row" role="row">
+            <div role="cell"><strong>Turbenthal</strong><small>Beispielstrasse 8 · Demo-Adresse</small></div>
+            <span role="cell">—</span>
+            <span role="cell"><b class="group-kids">K</b> 13:15<br /><b class="group-youth">J</b> 14:15</span>
+            <span role="cell"><b class="group-kids">K</b><b class="group-youth">J</b><b class="group-adults">E</b> 17:00</span>
+          </div>
+          <div class="schedule-row" role="row">
+            <div role="cell"><strong>Pfäffikon ZH</strong><small>Dojangweg 4 · Demo-Adresse</small></div>
+            <span role="cell"><b class="group-kids">K</b> 18:00<br /><b class="group-youth">J</b><b class="group-adults">E</b> 19:00</span>
+            <span role="cell"><b class="group-kids">K</b> 18:00<br /><b class="group-youth">J</b><b class="group-adults">E</b> 19:00</span>
+            <span role="cell">—</span>
+          </div>
+        </div>
+        <div class="legend" aria-label="Legende">
+          <span><b class="group-kids">K</b> Kinder</span>
+          <span><b class="group-youth">J</b> Jugendliche</span>
+          <span><b class="group-adults">E</b> Erwachsene</span>
+        </div>
+      </section>
+
+      <section class="quote-section" aria-label="Taekwondo-Grundsatz">
+        <p>„Der Weg zum schwarzen Gürtel beginnt mit dem Mut, den ersten Schritt zu machen.“</p>
+        <span>DEIN TRAINING BEGINNT HIER</span>
+      </section>
+
+      <section class="contact section" id="kontakt">
+        <div class="contact-copy">
+          <p class="eyebrow">KOMM VORBEI</p>
+          <h2>Bereit für dein erstes Training?</h2>
+          <p>
+            Melde dich für ein kostenloses Probetraining. Wir helfen dir dabei, die passende Gruppe und den passenden
+            Standort zu finden.
+          </p>
+          <a class="button button-primary" href="mailto:kontakt@example.com">Kontakt aufnehmen</a>
+        </div>
+        <div class="contact-card">
+          <p class="card-label">KONTAKT</p>
+          <h3>Noël's Taekwondo</h3>
+          <p>Musterstrasse 1<br />8488 Turbenthal · Demo-Adresse</p>
+          <a href="tel:+41000000000">+41 00 000 00 00</a>
+          <a href="mailto:kontakt@example.com">kontakt@example.com</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="#start">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="38" fill="currentColor" /><path d="M25 26h8l10 11 21-8 3 7-23 13-13-9-7 27-8-3 6-27z" fill="#111820" /></svg>
+        </span>
+        <span class="brand-name">NOËL'S<br /><strong>TAEKWONDO</strong></span>
+      </a>
+      <p>Taekwondo in Frauenfeld, Turbenthal und Pfäffikon ZH.</p>
+      <p class="footer-note">Schulprojekt · Nicht die offizielle Website</p>
+    </footer>
+
+    <section class="app-screen login-screen" id="login-screen" hidden aria-labelledby="login-title">
+      <a class="portal-back" href="#start" data-public-link>
+        <span aria-hidden="true">‹</span> Zurück zur Website
+      </a>
+      <div class="login-layout">
+        <div class="login-brand-panel">
+          <a class="brand brand-login" href="#start" data-public-link>
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="38" fill="currentColor" />
+                <circle cx="26" cy="26" r="4.5" fill="#111820" />
+                <path d="M29 30 43 37 60 25l3 5-17 17-9-3-7 23-7-2 5-24-11 12-4-4z" fill="#111820" />
+                <path d="M41 36 67 31l1 6-25 7z" fill="#111820" />
+              </svg>
+            </span>
+            <span class="brand-name">NOËL'S<br /><strong>TAEKWONDO</strong></span>
+          </a>
+          <div>
+            <p class="eyebrow">INTERNER BEREICH</p>
+            <h1>Dein Training.<br /><span>Dein Überblick.</span></h1>
+            <p>Melde dich an, um Trainings zu verwalten und aktuelle Mitteilungen zu sehen.</p>
+          </div>
+        </div>
+
+        <div class="login-card">
+          <div class="login-card-heading">
+            <p class="eyebrow">WILLKOMMEN ZURÜCK</p>
+            <h2 id="login-title">Mitgliederbereich</h2>
+            <p>Bitte melde dich mit deiner hinterlegten E-Mail-Adresse an.</p>
+          </div>
+          <form id="login-form" novalidate>
+            <label for="login-email">E-Mail-Adresse</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" placeholder="name@beispiel.ch" required />
+
+            <label for="login-password">Passwort</label>
+            <div class="password-field">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Passwort eingeben" required />
+              <button class="password-toggle" type="button" aria-label="Passwort anzeigen" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+              </button>
+            </div>
+            <p class="form-error" id="login-error" role="alert" hidden></p>
+            <button class="button button-primary login-submit" type="submit">Anmelden</button>
+            <button class="forgot-password" type="button">Passwort vergessen?</button>
+          </form>
+          <div class="demo-hint">
+            <strong>Demo-Zugänge</strong>
+            <span>Schüler: luca.simeon@example.com</span>
+            <span>Trainer: bunni.kuhn@example.com</span>
+            <small>Für den Prototyp genügt ein beliebiges Passwort.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="app-screen portal-screen" id="student-dashboard" hidden aria-labelledby="student-greeting">
+      <header class="portal-header">
+        <a class="portal-logo" href="#start" data-public-link aria-label="Zur öffentlichen Website">
+          <span class="mini-mark">T</span>
+          <strong>NOËL'S TAEKWONDO</strong>
+        </a>
+        <div class="portal-actions">
+          <button class="portal-icon notification-button" type="button" aria-label="Mitteilungen öffnen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            <span class="notification-badge" id="notification-badge" aria-label="0 ungelesene Mitteilungen" hidden>0</span>
+          </button>
+          <button class="portal-icon account-button" type="button" aria-label="Profilmenü öffnen" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg>
+          </button>
+        </div>
+        <div class="account-panel" hidden>
+          <strong>Luca Simeon</strong>
+          <span>Schüler</span>
+          <small>luca.simeon@example.com</small>
+          <button type="button" data-student-profile-open>Mein Profil</button>
+          <button type="button" data-logout>Abmelden</button>
+        </div>
+      </header>
+
+      <main class="portal-main">
+        <div class="dashboard-welcome">
+          <p class="eyebrow">MITGLIEDERBEREICH</p>
+          <h1 id="student-greeting">Hallo Luca!</h1>
+          <p>Hier organisierst du deinen Trainingsalltag.</p>
+        </div>
+
+        <article class="next-training-card" id="training-card">
+          <div class="training-card-topline">
+            <span>Dein nächstes Training</span>
+            <span class="training-status" id="training-status">Teilnahme noch offen</span>
+          </div>
+          <div class="training-card-body">
+            <div class="training-summary">
+              <div class="training-date-tile" aria-hidden="true"><b>09</b><span>DEZ</span></div>
+              <div>
+                <h2>Taekwondo-Training</h2>
+                <p class="training-detail">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                  Mittwoch, 9. Dezember 2026 · 19:00–20:30 Uhr
+                </p>
+                <p class="training-detail">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  Reguläres Techniktraining
+                </p>
+              </div>
+            </div>
+
+            <div class="training-controls" id="training-controls">
+              <label for="training-location">Trainingsstandort</label>
+              <div class="select-wrap">
+                <select id="training-location">
+                  <option value="">Standort auswählen</option>
+                  <option value="Pfäffikon">Pfäffikon</option>
+                  <option value="Frauenfeld">Frauenfeld</option>
+                  <option value="Turbenthal">Turbenthal</option>
+                </select>
+              </div>
+              <p class="form-error training-error" id="training-error" role="alert" hidden>
+                Bitte wähle zuerst einen Trainingsstandort aus.
+              </p>
+              <div class="training-buttons">
+                <button class="button training-join" id="training-join" type="button">Anmelden</button>
+                <button class="button training-decline" id="training-decline" type="button">Abmelden</button>
+              </div>
+            </div>
+          </div>
+          <div class="declined-overlay" id="declined-overlay" hidden>
+            <div>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              <strong>Du bist für dieses Training abgemeldet.</strong>
+              <span>Klicke hier, um die Abmeldung zurückzuziehen.</span>
+            </div>
+          </div>
+        </article>
+
+        <div class="dashboard-grid" aria-label="Weitere Bereiche">
+          <button class="dashboard-tile" id="open-training-calendar" type="button">
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+            </span>
+            <span><strong>Trainingskalender</strong><small>Alle kommenden Trainings</small></span>
+          </button>
+          <button class="dashboard-tile" id="open-absence-management" type="button">
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l6 6M15 14l-6 6"/></svg>
+            </span>
+            <span><strong>Abwesenheiten</strong><small>Ferien und Absenzen</small></span>
+          </button>
+          <button class="dashboard-tile" id="open-notification-center" type="button">
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 17-6v12L3 11Z"/><path d="M7 12.5V19h4v-5"/></svg>
+            </span>
+            <span><strong>Mitteilungen</strong><small>Neuigkeiten vom Trainer</small></span>
+          </button>
+          <button class="dashboard-tile" type="button" data-student-profile-open>
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg>
+            </span>
+            <span><strong>Mein Profil</strong><small>Persönliche Angaben</small></span>
+          </button>
+        </div>
+
+        <section class="announcement-card" aria-labelledby="announcement-title">
+          <div class="announcement-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m3 11 17-6v12L3 11Z"/><path d="M7 12.5V19h4v-5"/></svg>
+          </div>
+          <div>
+            <p class="announcement-meta">AKTUELLE MITTEILUNG · 7. DEZEMBER 2026</p>
+            <h2 id="announcement-title">Gurt-Prüfung 10.12.2026</h2>
+            <p>Dobok gewaschen mitnehmen und Geld mitbringen.</p>
+            <span>Mitteilung des Trainerteams</span>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <section class="app-screen portal-screen calendar-screen" id="training-calendar" hidden aria-labelledby="calendar-title">
+      <header class="portal-header calendar-header">
+        <button class="calendar-back" type="button" data-dashboard-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          Zum Dashboard
+        </button>
+        <a class="portal-logo calendar-brand" href="#start" data-public-link aria-label="Zur öffentlichen Website">
+          <span class="mini-mark">T</span>
+          <strong>NOËL'S TAEKWONDO</strong>
+        </a>
+        <div class="calendar-header-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+        </div>
+      </header>
+
+      <main class="calendar-main">
+        <div class="calendar-intro">
+          <p class="eyebrow">MEIN TRAINING</p>
+          <h1 id="calendar-title">Trainingskalender</h1>
+          <p>Plane deine kommenden Trainings und behalte deine Teilnahme im Überblick.</p>
+        </div>
+
+        <section class="calendar-card" aria-label="Monatskalender">
+          <div class="calendar-toolbar">
+            <button class="month-step" id="previous-month" type="button" aria-label="Vorheriger Monat">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="calendar-selects">
+              <label class="sr-only" for="calendar-month">Monat</label>
+              <select id="calendar-month" aria-label="Monat auswählen"></select>
+              <label class="sr-only" for="calendar-year">Jahr</label>
+              <select id="calendar-year" aria-label="Jahr auswählen"></select>
+            </div>
+            <button class="month-step" id="next-month" type="button" aria-label="Nächster Monat">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Trainingstage"></div>
+
+          <div class="calendar-legends">
+            <div>
+              <h2>Trainingsstandorte</h2>
+              <div class="legend-row">
+                <span><i class="location-dot location-gelb"></i>Gelb</span>
+                <span><i class="location-dot location-pfaeffikon"></i>Pfäffikon</span>
+                <span><i class="location-dot location-turbenthal"></i>Turbenthal</span>
+              </div>
+            </div>
+            <div>
+              <h2>Teilnahmestatus</h2>
+              <div class="legend-row">
+                <span><i class="status-swatch status-attending">✓</i>Angemeldet</span>
+                <span><i class="status-swatch status-declined">×</i>Abgemeldet</span>
+                <span><i class="status-swatch status-open"></i>Offen</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="calendar-detail" id="calendar-detail" aria-live="polite" aria-labelledby="calendar-detail-title">
+          <div class="calendar-detail-heading">
+            <p class="eyebrow">AUSGEWÄHLTER TAG</p>
+            <h2 id="calendar-detail-title"></h2>
+          </div>
+          <div id="calendar-detail-content"></div>
+        </section>
+      </main>
+    </section>
+
+    <section class="app-screen portal-screen absence-screen" id="absence-management" hidden aria-labelledby="absence-title">
+      <header class="portal-header calendar-header">
+        <button class="calendar-back" type="button" data-dashboard-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          Zum Dashboard
+        </button>
+        <a class="portal-logo calendar-brand" href="#start" data-public-link aria-label="Zur öffentlichen Website">
+          <span class="mini-mark">T</span>
+          <strong>NOËL'S TAEKWONDO</strong>
+        </a>
+        <div class="calendar-header-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l6 6M15 14l-6 6"/></svg>
+        </div>
+      </header>
+
+      <main class="absence-main">
+        <div class="calendar-intro">
+          <p class="eyebrow">MEINE TEILNAHME</p>
+          <h1 id="absence-title">Abwesenheiten</h1>
+          <p>Verwalte deine regelmässige Teilnahme und plane zukünftige Abwesenheiten.</p>
+        </div>
+
+        <section class="absence-card" aria-labelledby="regular-title">
+          <div class="absence-section-heading">
+            <span class="absence-heading-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15l2.3 2.3L16 12"/></svg>
+            </span>
+            <div><h2 id="regular-title">Regelmässige Teilnahme</h2><p>Lege fest, wann und wo du normalerweise trainierst.</p></div>
+          </div>
+
+          <form id="regular-participation-form" novalidate>
+            <label class="switch-row" for="regular-enabled">
+              <input id="regular-enabled" type="checkbox" />
+              <span class="custom-check" aria-hidden="true">✓</span>
+              <span><strong>Automatische Anmeldung aktivieren</strong><small>Zukünftige Trainings werden gemäss deiner Auswahl vorgemerkt.</small></span>
+            </label>
+
+            <div class="absence-date-grid">
+              <label>Gültig ab<input id="regular-start" type="date" required /></label>
+              <label>Gültig bis<input id="regular-end" type="date" required /></label>
+            </div>
+
+            <div class="regular-days" id="regular-days" aria-label="Reguläre Trainingstage"></div>
+            <p class="form-error" id="regular-error" role="alert" hidden></p>
+            <button class="absence-primary-button" type="submit">Einstellungen speichern</button>
+            <p class="form-note">Einzelne Trainings kannst du im Trainingskalender weiterhin manuell absagen.</p>
+          </form>
+        </section>
+
+        <section class="absence-card" id="absence-form-card" aria-labelledby="long-absence-title">
+          <div class="absence-section-heading">
+            <span class="absence-heading-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+            </span>
+            <div><h2 id="long-absence-title">Längere Abwesenheit erfassen</h2><p>Melde dich für einen Zeitraum vom regulären Training ab.</p></div>
+          </div>
+
+          <form id="absence-form" novalidate>
+            <div class="absence-date-grid">
+              <label>Von<input id="absence-start" type="date" required /></label>
+              <label>Bis<input id="absence-end" type="date" required /></label>
+            </div>
+            <label class="absence-reason-label" for="absence-reason">Grund <span>(freiwillig)</span></label>
+            <select id="absence-reason">
+              <option value="">Keine Angabe</option>
+              <option value="Ferien">Ferien</option>
+              <option value="Persönliche Gründe">Persönliche Gründe</option>
+              <option value="Gesundheitliche Gründe">Gesundheitliche Gründe</option>
+              <option value="Sonstiges">Sonstiges</option>
+            </select>
+            <p class="privacy-note">Bitte erfasse keine detaillierten medizinischen oder persönlichen Informationen.</p>
+            <p class="form-error" id="absence-error" role="alert" hidden></p>
+            <div class="absence-form-actions">
+              <button class="absence-primary-button" id="absence-submit" type="submit">Abwesenheit erfassen</button>
+              <button class="absence-secondary-button" id="absence-edit-cancel" type="button" hidden>Bearbeitung abbrechen</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="absence-card" aria-labelledby="planned-title">
+          <div class="absence-section-heading compact">
+            <span class="absence-heading-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l6 6M15 14l-6 6"/></svg>
+            </span>
+            <div><h2 id="planned-title">Geplante Abwesenheiten</h2><p>Zukünftige und laufende Zeiträume.</p></div>
+          </div>
+          <div class="planned-absence-list" id="planned-absence-list"></div>
+        </section>
+
+        <section class="absence-card" aria-labelledby="history-title">
+          <div class="absence-section-heading compact">
+            <span class="absence-heading-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+            </span>
+            <div><h2 id="history-title">Abwesenheitsverlauf</h2><p>Vergangene Abmeldungen in chronologischer Reihenfolge.</p></div>
+          </div>
+          <div class="absence-table-wrap">
+            <table class="absence-history-table">
+              <thead><tr><th>Datum</th><th>Trainingsstandort</th><th>Status</th></tr></thead>
+              <tbody id="absence-history-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <section class="app-screen portal-screen notification-screen" id="notification-center" hidden aria-labelledby="notification-title">
+      <header class="portal-header calendar-header">
+        <button class="calendar-back" type="button" data-dashboard-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          Zum Dashboard
+        </button>
+        <a class="portal-logo calendar-brand" href="#start" data-public-link aria-label="Zur öffentlichen Website">
+          <span class="mini-mark">T</span>
+          <strong>NOËL'S TAEKWONDO</strong>
+        </a>
+        <div class="calendar-header-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m3 11 17-6v12L3 11Z"/><path d="M7 12.5V19h4v-5"/></svg>
+        </div>
+      </header>
+
+      <main class="notification-main">
+        <div class="notification-intro">
+          <div>
+            <p class="eyebrow">INFORMATIONEN</p>
+            <h1 id="notification-title">Mitteilungen</h1>
+            <p>Alle wichtigen Informationen deines Trainerteams an einem Ort.</p>
+          </div>
+          <span class="notification-unread-summary" id="notification-unread-summary" aria-live="polite"></span>
+        </div>
+
+        <div class="notification-controls">
+          <div class="notification-filters" role="group" aria-label="Mitteilungen filtern">
+            <button class="notification-filter is-active" type="button" data-notification-filter="all" aria-pressed="true">Alle</button>
+            <button class="notification-filter" type="button" data-notification-filter="unread" aria-pressed="false">Ungelesen</button>
+          </div>
+          <button class="mark-all-read" id="mark-all-notifications-read" type="button">Alle als gelesen markieren</button>
+        </div>
+
+        <div class="notification-list" id="notification-list" aria-live="polite"></div>
+      </main>
+    </section>
+
+    <section class="app-screen portal-screen member-profile-screen" id="student-profile" hidden aria-labelledby="member-profile-title">
+      <header class="portal-header calendar-header">
+        <button class="calendar-back" type="button" data-dashboard-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Zum Dashboard
+        </button>
+        <a class="portal-logo calendar-brand" href="#start" data-public-link aria-label="Zur öffentlichen Website"><span class="mini-mark">T</span><strong>NOËL'S TAEKWONDO</strong></a>
+        <div class="calendar-header-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></div>
+      </header>
+      <main class="member-profile-main">
+        <div class="calendar-intro"><p class="eyebrow">MITGLIEDERBEREICH</p><h1 id="member-profile-title">Mein Profil</h1><p>Deine persönlichen Mitgliedsinformationen.</p></div>
+        <article class="member-profile-card">
+          <div class="member-profile-identity">
+            <div class="member-profile-avatar" id="member-profile-initials" aria-hidden="true"></div>
+            <h2 id="member-profile-name"></h2><p>Trainingsmitglied</p>
+            <svg class="member-profile-belt" viewBox="0 0 210 65" aria-hidden="true"><g fill="var(--belt-color, #4479b9)" stroke="#263c58" stroke-width="1.2"><path d="M15 15H195V29H15Z"/><path d="m104 25 21 5 25 27-14 5-30-26Z"/><path d="m95 26 12 10-29 24-13-6Z"/><path d="M93 14h22l6 13-13 11-19-9Z"/></g><path d="M19 19h71m34 0h66M19 25h68m39 0h64" stroke="white" stroke-opacity=".35" fill="none"/></svg>
+            <strong id="member-profile-rank"></strong><small class="member-profile-demo">Demo-Profil</small>
+          </div>
+          <dl class="member-profile-fields">
+              <div class="member-profile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><div><dt>Vorname</dt><dd id="member-profile-first"></dd></div></div>
+              <div class="member-profile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg><div><dt>Nachname</dt><dd id="member-profile-last"></dd></div></div>
+              <div class="member-profile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><div><dt>E-Mail-Adresse</dt><dd id="member-profile-email"></dd></div></div>
+              <div class="member-profile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><div><dt>Alter</dt><dd id="member-profile-age"></dd></div></div>
+              <div class="member-profile-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="m8 12-2 9 6-3 6 3-2-9"/></svg><div><dt>Gurtgrad</dt><dd id="member-profile-belt"></dd></div></div>
+          </dl>
+          <aside class="member-profile-privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7Z"/><path d="m8 12 3 3 5-6"/></svg><div><strong>Deine Privatsphäre</strong><p>Die Profilangaben sind schreibgeschützt. Dieser Schulprototyp verwendet fiktive Daten und simulierte Zugriffsberechtigungen im Browser. Er bietet keine echte Zugriffssicherheit.</p></div></aside>
+          <button class="member-profile-logout" type="button" data-logout data-logout-public><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m5-12 5 4-5 4m-7-4h12"/></svg> Abmelden (Logout)</button>
+        </article>
+      </main>
+    </section>
+
+    <section class="app-screen portal-screen trainer-screen" id="trainer-dashboard" hidden aria-labelledby="trainer-title">
+      <header class="portal-header">
+        <a class="portal-logo" href="#start" data-public-link><span class="mini-mark">T</span><strong>NOËL'S TAEKWONDO</strong></a>
+        <button class="trainer-logout" type="button" data-logout>Abmelden</button>
+      </header>
+      <main class="trainer-placeholder">
+        <p class="eyebrow">TRAINERBEREICH</p>
+        <h1 id="trainer-title">Hallo Bunni!</h1>
+        <p>Die Anmeldung funktioniert. Das Trainer-Dashboard wird im nächsten Schritt gemeinsam aufgebaut.</p>
+        <button class="button button-primary" type="button" data-logout>Zurück zum Login</button>
+      </main>
+    </section>
+
+    <dialog class="confirm-dialog" id="reset-dialog" aria-labelledby="reset-title">
+      <div class="confirm-symbol" aria-hidden="true">?</div>
+      <h2 id="reset-title">Abmeldung zurückziehen?</h2>
+      <p>Du kannst dich danach erneut für das Training anmelden.</p>
+      <div class="confirm-actions">
+        <button class="button confirm-yes" type="button">Ja, zurückziehen</button>
+        <button class="button confirm-no" type="button">Nein</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="TKD_Function.js"></script>
+  </body>
+</html>
