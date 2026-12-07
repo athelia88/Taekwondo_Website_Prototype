@@ -26,6 +26,7 @@ Die Anwendung verwendet nur relative Pfade, HTML, CSS und clientseitiges JavaScr
 - dauerhaft gespeicherte An-, Ab- und Ummeldungen pro Trainingstag
 - Unterseite für regelmässige Teilnahme mit Zeitraum, Wochentagen und gültigen Standorten
 - Verwaltung längerer Abwesenheiten mit Überschneidungsprüfung, Bearbeiten, Löschen und Verlauf
+- zentrale Mitteilungsübersicht mit Filtern, Lesestatus, Detailansicht und Dashboard-Zähler
 - gemeinsame Teilnahme-Datenbasis für Dashboard, Kalender und spätere Trainersicht
 - Synchronisierung von regelmässiger Teilnahme und Abwesenheiten mit Dashboard und Kalender
 - Glocken- und Profilmenü sowie vier vorbereitete Dashboard-Bereiche
@@ -44,6 +45,8 @@ Für beide Konten genügt im Prototyp ein beliebiges, nicht leeres Passwort. Die
 - `noels-taekwondo-participation`: Teilnahmestatus nach Datum für Dashboard, Kalender und Trainersicht
 - `noels-taekwondo-absences`: längere Abwesenheiten als Liste mit `start`, `end` und optional `reason`
 - `noels-taekwondo-regular-participation`: Zeitraum, Aktivierungsstatus und gewählte Trainingsorte pro Wochentag
+- `noels-taekwondo-notifications`: gemeinsame Mitteilungsdaten für Schüler- und spätere Trainersicht
+- `noels-taekwondo-notification-read-status`: persönlicher Gelesen-Status pro Demo-Konto
 - `noels-taekwondo-training`: Kompatibilität mit der bestehenden nächsten Trainingseinheit
 
 Die Daten bleiben im jeweiligen Browserprofil und werden nicht an einen Server übertragen.

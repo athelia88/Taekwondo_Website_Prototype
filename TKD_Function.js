@@ -5,6 +5,8 @@ const TRAINING_KEY = 'noels-taekwondo-training';
 const PARTICIPATION_KEY = 'noels-taekwondo-participation';
 const ABSENCE_KEY = 'noels-taekwondo-absences';
 const REGULAR_PARTICIPATION_KEY = 'noels-taekwondo-regular-participation';
+const NOTIFICATIONS_KEY = 'noels-taekwondo-notifications';
+const NOTIFICATION_READ_KEY = 'noels-taekwondo-notification-read-status';
 const NEXT_TRAINING_DATE = '2026-12-09';
 const MONTH_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const TRAINING_SCHEDULE = {
@@ -22,6 +24,62 @@ const TRAINING_SCHEDULE = {
   6: [],
   0: [],
 };
+const DEMO_NOTIFICATIONS = [
+  {
+    id: 'training-change-2026-12-09',
+    title: 'Trainingsänderung am Mittwoch',
+    category: 'Trainingsänderung',
+    publishedAt: '2026-12-07',
+    sender: 'Bunni Kuhn',
+    targetLocations: ['Pfäffikon'],
+    body: 'Das Training am Mittwoch findet ausnahmsweise von 18:30 bis 20:00 Uhr statt. Bitte sei zehn Minuten vor Trainingsbeginn im Dojang.',
+  },
+  {
+    id: 'special-swimming-2026-12-05',
+    title: 'Spezialtraining – Schwimmen',
+    category: 'Spezialtraining',
+    publishedAt: '2026-12-05',
+    sender: 'Nina Keller',
+    targetLocations: ['Alle Standorte'],
+    body: 'Am Samstag treffen wir uns für ein gemeinsames Konditions- und Schwimmtraining. Bitte Badesachen, ein Handtuch und genügend zu trinken mitbringen. Treffpunkt ist um 09:45 Uhr beim Hallenbad.',
+  },
+  {
+    id: 'holidays-2026-12-03',
+    title: 'Weihnachtsferien',
+    category: 'Allgemeine Information',
+    publishedAt: '2026-12-03',
+    sender: 'Trainerteam',
+    targetLocations: ['Alle Standorte'],
+    body: 'Vom 21. Dezember 2026 bis und mit 3. Januar 2027 finden keine regulären Trainings statt. Wir wünschen allen Mitgliedern erholsame Feiertage.',
+  },
+  {
+    id: 'thanks-2026-11-30',
+    title: 'Vielen Dank für euren Einsatz!',
+    category: 'Allgemeine Information',
+    publishedAt: '2026-11-30',
+    sender: 'Noël Kurzen',
+    targetLocations: ['Alle Standorte'],
+    body: 'Vielen Dank an alle Schülerinnen, Schüler und Eltern für die Unterstützung am vergangenen Vereinsanlass. Gemeinsam war der Tag ein voller Erfolg.',
+  },
+  {
+    id: 'cancellation-turbenthal-2026-11-28',
+    title: 'Trainingsausfall in Turbenthal',
+    category: 'Trainingsausfall',
+    publishedAt: '2026-11-28',
+    sender: 'Bunni Kuhn',
+    targetLocations: ['Turbenthal'],
+    body: 'Das Freitagstraining in Turbenthal fällt wegen einer Hallenbelegung aus. Bereits angemeldete Mitglieder müssen nichts weiter unternehmen.',
+  },
+  {
+    id: 'cup-registration-2026-11-25',
+    title: 'Anmeldung zum Nachwuchs-Cup',
+    category: 'Veranstaltung oder Wettkampf',
+    publishedAt: '2026-11-25',
+    sender: 'Wettkampfteam',
+    targetLocations: ['Alle Standorte'],
+    body: 'Interessierte Mitglieder können sich bis zum 15. Dezember beim Trainerteam für den Nachwuchs-Cup anmelden. Weitere Informationen zu Kategorien und Treffpunkt folgen nach der Anmeldung.',
+  },
+];
 
 const siteHeader = document.querySelector('.site-header');
 const publicMain = document.querySelector('body > main');
@@ -35,8 +93,10 @@ const loginScreen = document.querySelector('#login-screen');
 const studentDashboard = document.querySelector('#student-dashboard');
 const trainingCalendar = document.querySelector('#training-calendar');
 const absenceManagement = document.querySelector('#absence-management');
+const notificationCenter = document.querySelector('#notification-center');
+const studentProfile = document.querySelector('#student-profile');
 const trainerDashboard = document.querySelector('#trainer-dashboard');
-const appScreens = [loginScreen, studentDashboard, trainingCalendar, absenceManagement, trainerDashboard];
+const appScreens = [loginScreen, studentDashboard, trainingCalendar, absenceManagement, notificationCenter, studentProfile, trainerDashboard];
 
 const loginForm = document.querySelector('#login-form');
 const emailInput = document.querySelector('#login-email');
@@ -56,7 +116,7 @@ const resetYes = document.querySelector('.confirm-yes');
 const resetNo = document.querySelector('.confirm-no');
 
 const notificationButton = document.querySelector('.notification-button');
-const notificationPanel = document.querySelector('.notification-panel');
+const notificationBadge = document.querySelector('#notification-badge');
 const accountButton = document.querySelector('.account-button');
 const accountPanel = document.querySelector('.account-panel');
 const openCalendarButton = document.querySelector('#open-training-calendar');
@@ -69,6 +129,11 @@ const nextMonthButton = document.querySelector('#next-month');
 const calendarDetailTitle = document.querySelector('#calendar-detail-title');
 const calendarDetailContent = document.querySelector('#calendar-detail-content');
 const openAbsenceButton = document.querySelector('#open-absence-management');
+const openNotificationButton = document.querySelector('#open-notification-center');
+const notificationList = document.querySelector('#notification-list');
+const notificationUnreadSummary = document.querySelector('#notification-unread-summary');
+const notificationFilterButtons = document.querySelectorAll('[data-notification-filter]');
+const markAllNotificationsRead = document.querySelector('#mark-all-notifications-read');
 const regularForm = document.querySelector('#regular-participation-form');
 const regularEnabled = document.querySelector('#regular-enabled');
 const regularStart = document.querySelector('#regular-start');
@@ -89,6 +154,7 @@ let toastTimer;
 let calendarCursor;
 let selectedCalendarDate;
 let editingAbsenceId = null;
+let currentNotificationFilter = 'all';
 
 function getCurrentUser() {
   try {
@@ -143,6 +209,7 @@ function renderRoute() {
     }
     showOnly(studentDashboard);
     renderTrainingState();
+    updateNotificationIndicators();
     return;
   }
 
@@ -163,6 +230,26 @@ function renderRoute() {
     }
     showOnly(absenceManagement);
     initializeAbsenceManagement();
+    return;
+  }
+
+  if (route === '#notifications') {
+    if (user?.role !== 'student') {
+      window.location.replace('#login');
+      return;
+    }
+    showOnly(notificationCenter);
+    initializeNotificationCenter();
+    return;
+  }
+
+  if (route === '#profile') {
+    if (user?.role !== 'student' || user.email !== STUDENT_EMAIL) {
+      window.location.replace('#login');
+      return;
+    }
+    renderStudentProfile(user);
+    showOnly(studentProfile);
     return;
   }
 
@@ -242,7 +329,7 @@ document.querySelectorAll('[data-logout]').forEach((button) => {
   button.addEventListener('click', () => {
     sessionStorage.removeItem(SESSION_KEY);
     closeHeaderPanels();
-    window.location.hash = '#login';
+    window.location.hash = button.hasAttribute('data-logout-public') ? '#start' : '#login';
   });
 });
 
@@ -395,18 +482,14 @@ resetYes.addEventListener('click', () => {
 resetNo.addEventListener('click', () => resetDialog.close());
 
 function closeHeaderPanels() {
-  notificationPanel.hidden = true;
   accountPanel.hidden = true;
-  notificationButton.setAttribute('aria-expanded', 'false');
   accountButton.setAttribute('aria-expanded', 'false');
 }
 
 notificationButton.addEventListener('click', (event) => {
   event.stopPropagation();
-  const willOpen = notificationPanel.hidden;
   closeHeaderPanels();
-  notificationPanel.hidden = !willOpen;
-  notificationButton.setAttribute('aria-expanded', String(willOpen));
+  window.location.hash = '#notifications';
 });
 
 accountButton.addEventListener('click', (event) => {
@@ -417,11 +500,14 @@ accountButton.addEventListener('click', (event) => {
   accountButton.setAttribute('aria-expanded', String(willOpen));
 });
 
-notificationPanel.addEventListener('click', (event) => event.stopPropagation());
 accountPanel.addEventListener('click', (event) => event.stopPropagation());
 
 openCalendarButton.addEventListener('click', () => {
   window.location.hash = '#calendar';
+});
+
+openNotificationButton.addEventListener('click', () => {
+  window.location.hash = '#notifications';
 });
 
 calendarBackButtons.forEach((button) => {
@@ -1006,6 +1092,218 @@ function renderAbsenceHistory() {
   `).join('');
 }
 
+function getNotifications() {
+  const saved = localStorage.getItem(NOTIFICATIONS_KEY);
+  if (saved === null) {
+    localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(DEMO_NOTIFICATIONS));
+    return [...DEMO_NOTIFICATIONS];
+  }
+  try {
+    const notifications = JSON.parse(saved);
+    return Array.isArray(notifications) ? notifications : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveNotifications(notifications) {
+  localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(notifications));
+}
+
+function getNotificationReadStore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(NOTIFICATION_READ_KEY));
+    return saved && typeof saved === 'object' ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function ensureInitialNotificationReadStatus(user, notifications) {
+  if (!user?.email) return {};
+  const store = getNotificationReadStore();
+  if (!store[user.email]) {
+    store[user.email] = {};
+    notifications.slice(2).forEach((notification) => {
+      store[user.email][notification.id] = true;
+    });
+    localStorage.setItem(NOTIFICATION_READ_KEY, JSON.stringify(store));
+  }
+  return store[user.email];
+}
+
+function getMemberNotificationLocations() {
+  const settings = getRegularSettings();
+  const selectedLocations = Object.values(settings?.days || {})
+    .map((entry) => entry?.location)
+    .filter(Boolean);
+  return selectedLocations.length ? [...new Set(selectedLocations)] : ['Pfäffikon', 'Gelb', 'Turbenthal'];
+}
+
+function getRelevantNotifications() {
+  const memberLocations = getMemberNotificationLocations();
+  return getNotifications()
+    .filter((notification) => {
+      const targets = Array.isArray(notification.targetLocations)
+        ? notification.targetLocations
+        : [notification.location || 'Alle Standorte'];
+      return targets.includes('Alle Standorte') || targets.some((location) => memberLocations.includes(location));
+    })
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+}
+
+function getNotificationStatus() {
+  const user = getCurrentUser();
+  const notifications = getRelevantNotifications();
+  return {
+    notifications,
+    readStatus: ensureInitialNotificationReadStatus(user, notifications),
+    user,
+  };
+}
+
+function setNotificationRead(notificationId, isRead = true) {
+  const user = getCurrentUser();
+  if (!user?.email) return;
+  const store = getNotificationReadStore();
+  store[user.email] = store[user.email] || {};
+  store[user.email][notificationId] = isRead;
+  localStorage.setItem(NOTIFICATION_READ_KEY, JSON.stringify(store));
+}
+
+function getUnreadNotificationCount() {
+  const { notifications, readStatus } = getNotificationStatus();
+  return notifications.filter((notification) => !readStatus[notification.id]).length;
+}
+
+function updateNotificationIndicators() {
+  const unreadCount = getUnreadNotificationCount();
+  notificationBadge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+  notificationBadge.hidden = unreadCount === 0;
+  notificationBadge.setAttribute('aria-label', `${unreadCount} ungelesene Mitteilungen`);
+  notificationButton.setAttribute('aria-label', unreadCount
+    ? `Mitteilungen öffnen, ${unreadCount} ungelesen`
+    : 'Mitteilungen öffnen, alles gelesen');
+  notificationUnreadSummary.textContent = unreadCount === 1 ? '1 ungelesen' : `${unreadCount} ungelesen`;
+  markAllNotificationsRead.disabled = unreadCount === 0;
+}
+
+function notificationCategoryClass(category) {
+  const categories = {
+    'Allgemeine Information': 'general',
+    'Trainingsänderung': 'change',
+    'Trainingsausfall': 'cancelled',
+    'Spezialtraining': 'special',
+    'Veranstaltung oder Wettkampf': 'event',
+  };
+  return categories[category] || 'general';
+}
+
+function notificationIcon(category) {
+  const icons = {
+    'Trainingsänderung': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M12 14v3l2 1"/><circle cx="12" cy="16" r="4"/></svg>',
+    'Trainingsausfall': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14l8 6M16 14l-8 6"/></svg>',
+    'Spezialtraining': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2 2.2-2 4.4-2M2 13c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2 2.2-2 4.4-2M2 18c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2 2.2-2 4.4-2"/></svg>',
+    'Veranstaltung oder Wettkampf': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5a4 4 0 0 1-8 0V3Z"/><path d="M8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M9 17h6"/></svg>',
+    'Allgemeine Information': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 17-6v12L3 11Z"/><path d="M7 12.5V19h4v-5"/></svg>',
+  };
+  return icons[category] || icons['Allgemeine Information'];
+}
+
+function formatNotificationDate(dateKey) {
+  return new Intl.DateTimeFormat('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    .format(parseDateKey(dateKey));
+}
+
+function renderNotificationList() {
+  const { notifications, readStatus } = getNotificationStatus();
+  const visibleNotifications = currentNotificationFilter === 'unread'
+    ? notifications.filter((notification) => !readStatus[notification.id])
+    : notifications;
+
+  if (visibleNotifications.length === 0) {
+    notificationList.innerHTML = `<div class="notification-empty"><strong>Keine ungelesenen Mitteilungen</strong><p>Du bist auf dem aktuellen Stand.</p></div>`;
+    updateNotificationIndicators();
+    return;
+  }
+
+  notificationList.innerHTML = visibleNotifications.map((notification) => {
+    const unread = !readStatus[notification.id];
+    const categoryClass = notificationCategoryClass(notification.category);
+    const targets = Array.isArray(notification.targetLocations)
+      ? notification.targetLocations
+      : [notification.location || 'Alle Standorte'];
+    return `
+      <article class="notification-card category-${categoryClass}${unread ? ' is-unread' : ''}" data-notification-id="${escapeHTML(notification.id)}">
+        <button class="notification-toggle" type="button" data-notification-toggle aria-expanded="false">
+          <span class="notification-card-icon">${notificationIcon(notification.category)}</span>
+          <span class="notification-card-heading">
+            <span class="notification-category">${escapeHTML(notification.category)}${unread ? '<i class="notification-unread-dot" aria-label="Ungelesen"></i>' : ''}</span>
+            <strong>${escapeHTML(notification.title)}</strong>
+            <span class="notification-card-meta">${formatNotificationDate(notification.publishedAt)} · ${escapeHTML(targets.join(', '))}</span>
+          </span>
+          <svg class="notification-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="notification-detail" hidden>
+          <p>${escapeHTML(notification.body)}</p>
+          <dl>
+            <div><dt>Absender</dt><dd>${escapeHTML(notification.sender)}</dd></div>
+            <div><dt>Standort</dt><dd>${escapeHTML(targets.join(', '))}</dd></div>
+          </dl>
+        </div>
+      </article>
+    `;
+  }).join('');
+  updateNotificationIndicators();
+}
+
+function initializeNotificationCenter() {
+  getNotifications();
+  notificationFilterButtons.forEach((button) => {
+    const active = button.dataset.notificationFilter === currentNotificationFilter;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  renderNotificationList();
+}
+
+notificationFilterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    currentNotificationFilter = button.dataset.notificationFilter;
+    initializeNotificationCenter();
+  });
+});
+
+notificationList.addEventListener('click', (event) => {
+  const toggle = event.target.closest('[data-notification-toggle]');
+  if (!toggle) return;
+  const card = toggle.closest('.notification-card');
+  const detail = card.querySelector('.notification-detail');
+  const isOpening = detail.hidden;
+  detail.hidden = !isOpening;
+  toggle.setAttribute('aria-expanded', String(isOpening));
+  card.classList.toggle('is-expanded', isOpening);
+
+  if (isOpening && card.classList.contains('is-unread')) {
+    setNotificationRead(card.dataset.notificationId);
+    if (currentNotificationFilter === 'unread') {
+      renderNotificationList();
+      showToast('Mitteilung wurde als gelesen markiert.');
+      return;
+    }
+    card.classList.remove('is-unread');
+    card.querySelector('.notification-unread-dot')?.remove();
+    updateNotificationIndicators();
+  }
+});
+
+markAllNotificationsRead.addEventListener('click', () => {
+  const { notifications } = getNotificationStatus();
+  notifications.forEach((notification) => setNotificationRead(notification.id));
+  renderNotificationList();
+  showToast('Alle Mitteilungen wurden als gelesen markiert.');
+});
+
 document.querySelectorAll('[data-coming-soon]').forEach((button) => {
   button.addEventListener('click', () => showToast(button.dataset.comingSoon));
 });
@@ -1023,6 +1321,30 @@ document.addEventListener('click', closeHeaderPanels);
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && menu.classList.contains('open')) setMenu(false);
 });
+// Fiktive, schreibgeschützte Mitgliedsdaten für den bestehenden Demo-Account.
+const STUDENT_PROFILE_DATA = { first: 'Luca', last: 'Simeon', age: 18, belt: '4. Kup – Blaugurt', beltColor: '#4479b9' };
+
+function renderStudentProfile(user) {
+  const profile = STUDENT_PROFILE_DATA;
+  const values = {
+    first: profile.first, last: profile.last, email: user.email,
+    age: `${profile.age} Jahre`, belt: profile.belt,
+    name: `${profile.first} ${profile.last}`,
+    initials: `${profile.first[0]}${profile.last[0]}`, rank: profile.belt,
+  };
+  Object.entries(values).forEach(([key, value]) => {
+    document.querySelector(`#member-profile-${key}`).textContent = value;
+  });
+  studentProfile.style.setProperty('--belt-color', profile.beltColor);
+}
+
+document.querySelectorAll('[data-student-profile-open]').forEach((button) => {
+  button.addEventListener('click', () => {
+    closeHeaderPanels();
+    window.location.hash = '#profile';
+  });
+});
+
 window.addEventListener('hashchange', renderRoute);
 
 renderRoute();
