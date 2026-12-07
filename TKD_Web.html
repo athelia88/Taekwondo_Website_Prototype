@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Noël's Taekwondo – Training für Kinder, Jugendliche und Erwachsene in Frauenfeld, Turbenthal und Pfäffikon ZH."
+    />
+    <title>Noël's Taekwondo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header" id="start">
+      <a class="brand" href="#start" aria-label="Noël's Taekwondo – Startseite">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 80 80" role="img">
+            <circle cx="40" cy="40" r="38" fill="currentColor" />
+            <circle cx="26" cy="26" r="4.5" fill="#111820" />
+            <path d="M29 30 43 37 60 25l3 5-17 17-9-3-7 23-7-2 5-24-11 12-4-4z" fill="#111820" />
+            <path d="M41 36 67 31l1 6-25 7z" fill="#111820" />
+          </svg>
+        </span>
+        <span class="brand-name">NOËL'S<br /><strong>TAEKWONDO</strong></span>
+      </a>
+
+      <div class="header-actions">
+        <button class="profile-button" type="button" aria-label="Profil öffnen" data-profile-open>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7" />
+          </svg>
+          <span>Profil</span>
+        </button>
+        <button class="menu-button" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="main-menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="main-menu" id="main-menu" aria-hidden="true">
+      <button class="menu-close" type="button" aria-label="Menü schließen">×</button>
+      <p class="menu-eyebrow">NOËL'S TAEKWONDO</p>
+      <a href="#start">Startseite</a>
+      <a href="#angebot">Unser Training</a>
+      <a href="#zeiten">Trainingszeiten</a>
+      <a href="#kontakt">Kontakt</a>
+      <button class="menu-profile" type="button" data-profile-open>Zum Profil</button>
+    </nav>
+    <div class="menu-backdrop" hidden></div>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-pattern" aria-hidden="true"></div>
+        <div class="hero-kick" aria-hidden="true">
+          <svg viewBox="0 0 420 420">
+            <circle cx="175" cy="95" r="34" />
+            <path d="M140 137c27-24 70-18 88 13l33 59-41 25-32-44-10 90-58-1 16-92-66 50-30-38z" />
+            <path d="m221 157 157-55 12 30-142 79z" />
+            <path d="m148 267-38 116-42-15 29-120z" />
+          </svg>
+        </div>
+        <div class="hero-content">
+          <p class="eyebrow">TAEKWONDO · GEMEINSCHAFT · STÄRKE</p>
+          <h1 id="hero-title">Mehr als<br /><span>nur Sport.</span></h1>
+          <p class="hero-copy">
+            Entwickle Selbstvertrauen, Disziplin und Stärke – in einem Team, das dich fordert und unterstützt.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#kontakt">Probetraining</a>
+            <a class="text-link" href="#angebot">Training entdecken</a>
+          </div>
+        </div>
+        <div class="hero-values" aria-label="Unsere Grundsätze">
+          <span>Höflichkeit</span>
+          <span>Rechtschaffenheit</span>
+          <span>Durchhaltevermögen</span>
+          <span>Selbstdisziplin</span>
+          <span>Unbezwingbarer Wille</span>
+        </div>
+      </section>
+
+      <section class="intro section" id="angebot">
+        <div class="section-heading">
+          <p class="eyebrow">EIN SPORT FÜR JEDES ALTER</p>
+          <h2>Wachse über dich hinaus.</h2>
+          <p>
+            Taekwondo verbindet Bewegung, Konzentration und Respekt. Bei uns trainieren Einsteiger und Fortgeschrittene
+            gemeinsam in einer motivierenden Atmosphäre.
+          </p>
+        </div>
+        <div class="training-grid">
+          <article class="training-card training-card-yellow">
+            <span class="card-number">01</span>
+            <div>
+              <p class="card-label">6–11 Jahre</p>
