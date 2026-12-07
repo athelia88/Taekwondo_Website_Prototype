@@ -30,7 +30,8 @@ Die Anwendung verwendet nur relative Pfade, HTML, CSS und clientseitiges JavaScr
 - gemeinsame Teilnahme-Datenbasis für Dashboard, Kalender und spätere Trainersicht
 - Synchronisierung von regelmässiger Teilnahme und Abwesenheiten mit Dashboard und Kalender
 - Glocken- und Profilmenü sowie vier vorbereitete Dashboard-Bereiche
-- Trainer-Login mit vorbereiteter Platzhalteransicht
+- vollständiges Trainer-Dashboard mit Teilnahmeübersicht, Trainingskalender, Mitteilungsverwaltung und Trainerprofil
+- Spezialtrainings und Trainingsabsagen mit gemeinsamer Synchronisierung zur Schülersicht
 - reine HTML-, CSS- und JavaScript-Dateien
 
 ## Demo-Anmeldung
@@ -48,6 +49,10 @@ Für beide Konten genügt im Prototyp ein beliebiges, nicht leeres Passwort. Die
 - `noels-taekwondo-notifications`: gemeinsame Mitteilungsdaten für Schüler- und spätere Trainersicht
 - `noels-taekwondo-notification-read-status`: persönlicher Gelesen-Status pro Demo-Konto
 - `noels-taekwondo-training`: Kompatibilität mit der bestehenden nächsten Trainingseinheit
+- `noels-taekwondo-special-trainings`: vom Trainer erstellte Spezialtrainings
+- `noels-taekwondo-cancelled-trainings`: abgesagte Trainings mit optionalem Grund
+- `noels-taekwondo-demo-member-participation`: Teilnahmestatus der fiktiven weiteren Trainingsmitglieder
+- `noels-taekwondo-demo-member-absences`: längerfristige Abwesenheiten der fiktiven weiteren Trainingsmitglieder
 
 Die Daten bleiben im jeweiligen Browserprofil und werden nicht an einen Server übertragen.
 Für die Statusberechnung gilt: längere Abwesenheit vor manueller Entscheidung vor regelmässiger Teilnahme. Vergangene Trainings werden durch spätere Änderungen an der regelmässigen Teilnahme nicht verändert.

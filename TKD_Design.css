@@ -286,11 +286,8 @@ body.portal-active { background: #f3f4f5; }
 .announcement-card div > p:not(.announcement-meta) { margin: 0 0 15px; color: #d8dfe4; font-size: 1.05rem; }
 .announcement-card div > span { color: #96a2ac; font-size: .84rem; }
 
-.trainer-screen { background: var(--ink); }
-.trainer-screen .portal-header { position: relative; }
-.trainer-placeholder { min-height: calc(100dvh - 82px); display: grid; align-content: center; justify-items: start; max-width: 860px; margin: auto; padding: 70px 30px; color: white; }
-.trainer-placeholder h1 { margin: 0 0 22px; font-size: clamp(3.5rem, 8vw, 7rem); line-height: .9; letter-spacing: -.06em; text-transform: uppercase; }
-.trainer-placeholder > p:not(.eyebrow) { max-width: 650px; margin: 0 0 34px; color: #c6d0d8; font-size: 1.12rem; line-height: 1.65; }
+.trainer-screen { background: #f3f4f5; }
+.trainer-screen .portal-header { position: sticky; }
 
 .confirm-dialog { width: min(480px, calc(100vw - 32px)); padding: 42px; border: 0; text-align: center; box-shadow: 0 30px 90px rgba(0,0,0,.35); }
 .confirm-dialog::backdrop { background: rgba(6,12,18,.72); backdrop-filter: blur(4px); }
@@ -362,6 +359,7 @@ body.portal-active { background: #f3f4f5; }
 .calendar-day.is-selected { z-index: 1; border: 2px solid #d19014; box-shadow: 0 0 0 2px rgba(255,179,26,.18); }
 .calendar-day.is-attending { background: #e1f0e4; }
 .calendar-day.is-declined { background: #f8dede; }
+.calendar-day.has-cancelled-training { box-shadow: inset 0 -4px 0 #ca5c5c; }
 .calendar-day.is-past .calendar-day-number { color: #6f787f; }
 .calendar-day-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .calendar-day-number { font-weight: 900; }
@@ -369,6 +367,8 @@ body.portal-active { background: #f3f4f5; }
 .calendar-status-icon.attending { color: #267d43; border: 1.5px solid #3b9560; background: rgba(255,255,255,.65); }
 .calendar-status-icon.declined { color: #a63e3e; border: 1.5px solid #c65b5b; background: rgba(255,255,255,.65); }
 .calendar-dots { display: flex; flex-wrap: wrap; gap: 6px; min-height: 10px; }
+.student-special-star { color: #b26c00; font-size: .9rem; line-height: .7; }
+.student-cancelled-mark { color: #b84040; font-size: .85rem; line-height: .7; }
 .location-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
 .location-frauenfeld { background: #cacd12; }
 .location-pfaeffikon { background: #cf7378; }
@@ -389,6 +389,7 @@ body.portal-active { background: #f3f4f5; }
 .calendar-training-item { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; padding: 22px; border: 1px solid #dce0e2; background: #fff; }
 .calendar-training-item.selected-training { border-color: #86b593; background: #f4faf5; }
 .calendar-training-item.declined-training { border-color: #e0b5b6; background: #fff7f7; }
+.calendar-training-item.cancelled-training { border-color: #d77e7e; background: #fff0f0; }
 .calendar-training-location { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 1.12rem; }
 .calendar-training-item p { margin: 6px 0; color: #65707a; }
 .calendar-training-time { font-weight: 800; color: #37424b !important; }
@@ -571,3 +572,164 @@ body.portal-active { background: #f3f4f5; }
 .member-profile-logout:hover { background: #fff3f3; }
 .member-profile-logout:focus-visible, [data-student-profile-open]:focus-visible { outline: 3px solid #a56600; outline-offset: 3px; }
 @media (max-width: 680px) { .member-profile-main { width: calc(100% - 24px); padding-top: 36px; } .member-profile-card { padding: 22px 18px; } }
+
+/* Trainersicht */
+.trainer-main, .trainer-sub-main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: clamp(42px, 6vw, 74px) 0 96px; }
+.trainer-sub-main { width: min(1020px, calc(100% - 40px)); }
+.trainer-intro { margin-bottom: 28px; }
+.trainer-intro .eyebrow { margin-bottom: 10px; }
+.trainer-intro h1 { margin: 0 0 10px; font-size: clamp(2.35rem, 5vw, 4.4rem); line-height: .98; letter-spacing: -.05em; }
+.trainer-intro > p:last-child { margin: 0; color: var(--muted); font-size: 1.03rem; }
+.trainer-portal-header .portal-icon svg { width: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.trainer-sub-header { display: flex; }
+.trainer-next-card, .trainer-training-summary, .trainer-member-card, .trainer-calendar-card, .trainer-calendar-detail, .trainer-upcoming-absences, .trainer-message-form-card, .trainer-published, .trainer-profile-card { border: 1px solid #d9dde0; background: white; box-shadow: 0 10px 30px rgba(18,31,43,.045); }
+.trainer-next-card { padding: 0 clamp(20px, 3.5vw, 38px) 30px; }
+.trainer-card-topline { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 0; border-bottom: 1px solid #e0e3e5; color: #68737b; font-size: .78rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.trainer-tag { padding: 6px 10px; border-radius: 99px; color: #4f5961; background: #f0f1f1; font-size: .72rem; letter-spacing: 0; text-transform: none; }
+.trainer-next-summary { display: flex; align-items: center; gap: 22px; padding: 26px 0 18px; }
+.trainer-date-block { flex: 0 0 76px; min-height: 86px; display: grid; place-content: center; text-align: center; background: var(--yellow); }
+.trainer-date-block strong { font-size: 2rem; line-height: 1; }
+.trainer-date-block span { margin-top: 6px; font-size: .72rem; font-weight: 900; letter-spacing: .08em; }
+.trainer-next-summary h2 { margin: 0 0 8px; font-size: 1.55rem; }
+.trainer-next-summary p { margin: 6px 0; color: #59646d; }
+.trainer-location-line { display: flex; align-items: center; gap: 8px; }
+.trainer-field-label, .trainer-message-form-card label, .trainer-dialog label { display: grid; gap: 8px; color: #4d5962; font-size: .88rem; font-weight: 800; }
+.trainer-select, .trainer-search, .trainer-message-form-card input, .trainer-message-form-card select, .trainer-message-form-card textarea, .trainer-dialog input, .trainer-dialog select { width: 100%; min-height: 50px; padding: 0 15px; border: 1px solid #d4d9dc; border-radius: 0; outline: none; background: white; color: var(--ink); font: inherit; }
+.trainer-select, .trainer-message-form-card select, .trainer-dialog select { appearance: none; padding-right: 44px; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6670' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.trainer-message-form-card textarea { min-height: 130px; padding-top: 13px; resize: vertical; }
+.trainer-select:focus, .trainer-search:focus, .trainer-message-form-card input:focus, .trainer-message-form-card select:focus, .trainer-message-form-card textarea:focus, .trainer-dialog input:focus, .trainer-dialog select:focus { border-color: #bd7900; box-shadow: 0 0 0 3px rgba(255,179,26,.18); }
+.trainer-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.trainer-stat { display: grid; justify-items: center; gap: 7px; padding: 18px 12px; text-align: center; }
+.trainer-stat strong { font-size: 1.75rem; }
+.trainer-stat span { font-size: .8rem; }
+.trainer-stat.attending { color: #287342; background: #e1f0e4; }
+.trainer-stat.declined { color: #a33f3f; background: #f8dede; }
+.trainer-stat.open { color: #926000; background: #fff1cf; }
+.trainer-progress { height: 10px; display: flex; overflow: hidden; margin-top: 14px; border-radius: 99px; background: #e4e7e8; }
+.trainer-progress span:nth-child(1) { background: #76b087; }
+.trainer-progress span:nth-child(2) { background: #d78a8d; }
+.trainer-progress span:nth-child(3) { background: #d8ad4f; }
+.trainer-group-count { color: #68727a; font-size: .88rem; }
+.trainer-primary-button, .trainer-danger-button { min-height: 48px; padding: 0 22px; border: 0; background: var(--ink); color: white; font-weight: 900; cursor: pointer; }
+.trainer-primary-button:hover { background: #28343e; }
+.trainer-danger-button { background: #a83e3e; }
+.trainer-next-card > .trainer-primary-button, .trainer-create-special { width: 100%; }
+.trainer-dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+.trainer-dashboard-tile { min-height: 112px; display: flex; align-items: center; gap: 17px; padding: 22px; border: 1px solid #d9dde0; background: white; color: var(--ink); text-align: left; cursor: pointer; }
+.trainer-dashboard-tile:hover { border-color: #d08a0a; box-shadow: 0 10px 28px rgba(18,31,43,.06); }
+.trainer-dashboard-tile > span:last-child { display: grid; gap: 6px; }
+.trainer-dashboard-tile small { color: #727c84; }
+.trainer-training-summary { padding: 22px; }
+.trainer-training-summary small { color: #6e7880; }
+.trainer-training-summary h2 { margin: 12px 0 10px; font-size: 1.25rem; }
+.trainer-training-summary p { display: flex; align-items: center; gap: 8px; margin: 0; color: #4f5b64; }
+.trainer-member-card { margin-top: 16px; padding: 24px; }
+.trainer-member-card h2, .trainer-upcoming-absences h2, .trainer-published h2 { margin: 0 0 16px; font-size: 1.3rem; }
+.trainer-search { border-radius: 99px; }
+.trainer-member-filters { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0 18px; }
+.trainer-member-filters button { min-height: 38px; padding: 0 13px; border: 0; border-radius: 99px; background: transparent; color: #747e86; font-weight: 800; cursor: pointer; }
+.trainer-member-filters button.is-active { color: var(--ink); background: #eff0f1; }
+.trainer-member-list { display: grid; }
+.trainer-member-header, .trainer-member-row { display: grid; grid-template-columns: minmax(180px, 1.3fr) minmax(120px, .8fr) 64px; gap: 16px; align-items: center; padding: 12px 4px; border-bottom: 1px solid #e4e7e8; }
+.trainer-member-header { color: #6f7981; font-size: .75rem; text-transform: uppercase; }
+.trainer-member-row strong { display: block; margin-bottom: 4px; }
+.trainer-member-row small { color: #6c777f; }
+.trainer-member-status { font-size: .84rem; font-weight: 800; }
+.trainer-member-status.attending { color: #2b8048; }
+.trainer-member-status.declined { color: #ab4444; }
+.trainer-member-status.open { color: #986500; }
+.trainer-edit-status { width: 42px; height: 38px; display: grid; place-items: center; border: 1px solid #d2d7da; border-radius: 99px; background: white; cursor: pointer; }
+.trainer-edit-status svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.trainer-edit-status:disabled { color: #a8adb1; background: #f1f3f4; cursor: not-allowed; opacity: .72; }
+.trainer-empty-row { padding: 30px; color: var(--muted); text-align: center; }
+.trainer-create-special { margin-bottom: 16px; }
+.trainer-calendar-card { padding: 20px; }
+.trainer-calendar-toolbar { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; gap: 14px; margin-bottom: 20px; }
+.trainer-calendar-toolbar > button { width: 46px; height: 42px; display: grid; place-items: center; border: 1px solid #d5dade; background: white; cursor: pointer; }
+.trainer-calendar-toolbar svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.trainer-calendar-toolbar > div { display: flex; justify-content: center; gap: 8px; }
+.trainer-calendar-toolbar select { min-height: 42px; padding: 0 38px 0 12px; border: 1px solid #d5dade; appearance: none; background: white; font: inherit; font-weight: 800; }
+.trainer-calendar-weekdays, .trainer-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.trainer-calendar-weekdays span { padding: 7px 4px; color: #6d777f; font-size: .75rem; font-weight: 900; text-align: center; }
+.trainer-calendar-day { min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; padding: 9px; border: 1px solid #dce0e2; background: white; text-align: left; cursor: pointer; }
+.trainer-calendar-day.outside { color: #acb3b8; background: #f7f8f8; cursor: default; }
+.trainer-calendar-day.selected { border: 2px solid #d19014; }
+.trainer-calendar-day.cancelled { background: #fff0f0; }
+.trainer-calendar-markers { display: flex; flex-wrap: wrap; gap: 5px; }
+.trainer-special-star { color: #bb7100; font-weight: 900; }
+.trainer-cancelled-mark { color: #b44040; font-weight: 850; }
+.trainer-calendar-legend { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #e1e4e6; color: #5d6871; font-size: .82rem; }
+.trainer-calendar-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.trainer-calendar-detail, .trainer-upcoming-absences { margin-top: 16px; padding: 24px; }
+.trainer-calendar-detail > h2 { margin: 0 0 8px; }
+.trainer-calendar-detail > p { margin: 0 0 18px; color: var(--muted); }
+.trainer-training-admin-list { display: grid; gap: 12px; }
+.trainer-training-admin { padding: 18px; border: 1px solid #dce0e2; }
+.trainer-training-admin.cancelled { border-color: #e0b0b0; background: #fff6f6; }
+.trainer-training-admin-head { display: flex; justify-content: space-between; gap: 16px; }
+.trainer-training-admin h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.trainer-training-admin p { margin: 5px 0; color: #66717a; }
+.trainer-training-admin .trainer-stat-grid { margin-top: 14px; }
+.trainer-cancel-training { width: 100%; min-height: 42px; margin-top: 13px; border: 1px solid #df7777; background: white; color: #b83f3f; font-weight: 850; cursor: pointer; }
+.trainer-cancel-training:disabled { color: #929aa0; border-color: #d8dcde; background: #f2f3f3; cursor: default; }
+.trainer-absence-row { display: grid; grid-template-columns: auto 1fr; gap: 13px; padding: 14px 0; border-bottom: 1px solid #e3e6e8; }
+.trainer-absence-icon { width: 40px; height: 40px; display: grid; place-items: center; color: #a94444; background: #fae6e6; }
+.trainer-absence-row strong, .trainer-absence-row span { display: block; }
+.trainer-absence-row span { margin-top: 4px; color: #707b83; font-size: .84rem; }
+.trainer-message-form-card, .trainer-published { padding: 24px; }
+.trainer-message-form-card h2 { margin: 0 0 20px; }
+.trainer-form-icon { color: #a56600; }
+.trainer-message-form-card form { display: grid; gap: 15px; }
+.trainer-message-form-card label > span, .trainer-dialog label > span { color: #7a848b; font-weight: 400; }
+.trainer-message-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.trainer-message-actions > button:first-child { border: 1px solid #d3d8db; background: white; color: #57626b; font-weight: 850; cursor: pointer; }
+.trainer-published { margin-top: 18px; }
+.trainer-published-list, #trainer-published-list { display: grid; gap: 10px; }
+.trainer-published-item { padding: 17px; border: 1px solid #dce0e2; }
+.trainer-published-item .notification-category { margin-bottom: 6px; }
+.trainer-published-item h3 { margin: 0 0 6px; }
+.trainer-published-item small { color: #737d85; }
+.trainer-published-item p { margin: 13px 0 0; padding-top: 13px; border-top: 1px solid #e3e6e8; line-height: 1.55; }
+.trainer-profile-card { max-width: 760px; margin: 0 auto; padding: clamp(26px, 4vw, 44px); }
+.trainer-profile-identity { display: grid; justify-items: center; gap: 8px; padding-bottom: 26px; border-bottom: 1px solid #dfe3e5; text-align: center; }
+.trainer-profile-avatar { width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; color: #9b6100; background: #fff1d2; font-size: 2rem; font-weight: 900; }
+.trainer-profile-identity h2 { margin: 8px 0 0; font-size: 2rem; }
+.trainer-profile-identity p { margin: 0; color: var(--muted); }
+.trainer-profile-fields { margin: 0; }
+.trainer-profile-fields > div { display: grid; gap: 7px; padding: 18px 0; border-bottom: 1px solid #e1e4e6; }
+.trainer-profile-fields dt { color: #717b83; font-size: .85rem; }
+.trainer-profile-fields dd { display: grid; gap: 8px; margin: 0; font-weight: 800; }
+.trainer-profile-fields dd span { display: flex; align-items: center; gap: 8px; }
+.trainer-permission-note { padding: 18px; background: #f2f3f3; }
+.trainer-permission-note p { margin: 6px 0 0; color: #606b73; line-height: 1.5; }
+.trainer-profile-logout { width: 100%; min-height: 50px; margin-top: 18px; border: 1px solid #d7a9a9; background: white; color: #a23e3e; font-weight: 900; cursor: pointer; }
+.trainer-dialog { width: min(620px, calc(100vw - 28px)); max-height: calc(100dvh - 40px); padding: 34px; border: 0; overflow-y: auto; box-shadow: 0 28px 90px rgba(0,0,0,.32); }
+.trainer-dialog::backdrop { background: rgba(7,13,19,.72); backdrop-filter: blur(4px); }
+.trainer-dialog form { display: grid; gap: 16px; }
+.trainer-dialog h2 { margin: 0 0 4px; font-size: 1.9rem; }
+.trainer-dialog-close { justify-self: end; width: 38px; height: 38px; border: 0; background: #f0f1f1; font-size: 1.5rem; cursor: pointer; }
+.trainer-dialog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.trainer-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 8px; }
+.trainer-dialog-actions > button:not(.trainer-primary-button):not(.trainer-danger-button) { min-height: 48px; border: 1px solid #d1d6d9; background: white; font-weight: 800; cursor: pointer; }
+.trainer-cancel-flow { display: grid; gap: 8px; padding: 15px; background: #fff5f5; color: #813b3b; }
+.trainer-cancel-flow span::before { content: "✓"; margin-right: 8px; font-weight: 900; }
+
+@media (max-width: 760px) {
+  .trainer-main, .trainer-sub-main { width: min(100% - 24px, 1120px); padding-top: 34px; }
+  .trainer-dashboard-grid { grid-template-columns: 1fr; }
+  .trainer-calendar-card { overflow-x: auto; }
+  .trainer-calendar-toolbar, .trainer-calendar-weekdays, .trainer-calendar-grid, .trainer-calendar-legend { min-width: 660px; }
+  .trainer-member-header, .trainer-member-row { grid-template-columns: minmax(140px, 1fr) minmax(100px, .8fr) 48px; gap: 8px; }
+}
+
+@media (max-width: 560px) {
+  .trainer-intro h1 { font-size: 2.45rem; }
+  .trainer-next-summary { align-items: flex-start; }
+  .trainer-stat-grid { gap: 6px; }
+  .trainer-stat { padding: 14px 6px; }
+  .trainer-stat strong { font-size: 1.4rem; }
+  .trainer-message-actions, .trainer-dialog-actions, .trainer-dialog-grid { grid-template-columns: 1fr; }
+  .trainer-dialog { padding: 24px 18px; }
+  .trainer-member-card { padding: 18px 14px; overflow-x: auto; }
+  .trainer-member-list { min-width: 500px; }
+}

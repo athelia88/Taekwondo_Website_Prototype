@@ -7,6 +7,11 @@ const ABSENCE_KEY = 'noels-taekwondo-absences';
 const REGULAR_PARTICIPATION_KEY = 'noels-taekwondo-regular-participation';
 const NOTIFICATIONS_KEY = 'noels-taekwondo-notifications';
 const NOTIFICATION_READ_KEY = 'noels-taekwondo-notification-read-status';
+const SPECIAL_TRAININGS_KEY = 'noels-taekwondo-special-trainings';
+const CANCELLED_TRAININGS_KEY = 'noels-taekwondo-cancelled-trainings';
+const TRAINER_MEMBER_STATUS_KEY = 'noels-taekwondo-demo-member-participation';
+const TRAINER_MEMBER_ABSENCE_KEY = 'noels-taekwondo-demo-member-absences';
+const TRAINER_SELECTED_TRAINING_KEY = 'noels-taekwondo-trainer-selected-training';
 const NEXT_TRAINING_DATE = '2026-12-09';
 const MONTH_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const TRAINING_SCHEDULE = {
@@ -25,6 +30,17 @@ const TRAINING_SCHEDULE = {
   6: [],
   0: [],
 };
+const TRAINER_LOCATIONS = ['Frauenfeld', 'Pfäffikon', 'Turbenthal'];
+const TRAINER_MEMBERS = [
+  { id: 'luca-simeon', first: 'Luca', last: 'Simeon', belt: 'Blaugurt', email: STUDENT_EMAIL },
+  { id: 'anna-meier', first: 'Anna', last: 'Meier', belt: 'Gelbgurt' },
+  { id: 'sophie-keller', first: 'Sophie', last: 'Keller', belt: 'Rotgurt' },
+  { id: 'noah-weber', first: 'Noah', last: 'Weber', belt: 'Grüngurt' },
+  { id: 'lea-fischer', first: 'Lea', last: 'Fischer', belt: 'Schwarzgurt' },
+  { id: 'leon-mueller', first: 'Leon', last: 'Müller', belt: 'Blaugurt' },
+  { id: 'nina-berger', first: 'Nina', last: 'Berger', belt: 'Grüngurt' },
+];
+const TRAINER_PROFILE_DATA = { first: 'Bunni', last: 'Kuhn', role: 'Trainer', locations: TRAINER_LOCATIONS };
 const DEMO_NOTIFICATIONS = [
   {
     id: 'training-change-2026-12-09',
@@ -97,7 +113,11 @@ const absenceManagement = document.querySelector('#absence-management');
 const notificationCenter = document.querySelector('#notification-center');
 const studentProfile = document.querySelector('#student-profile');
 const trainerDashboard = document.querySelector('#trainer-dashboard');
-const appScreens = [loginScreen, studentDashboard, trainingCalendar, absenceManagement, notificationCenter, studentProfile, trainerDashboard];
+const trainerParticipation = document.querySelector('#trainer-participation');
+const trainerCalendar = document.querySelector('#trainer-calendar');
+const trainerNotifications = document.querySelector('#trainer-notifications');
+const trainerProfile = document.querySelector('#trainer-profile');
+const appScreens = [loginScreen, studentDashboard, trainingCalendar, absenceManagement, notificationCenter, studentProfile, trainerDashboard, trainerParticipation, trainerCalendar, trainerNotifications, trainerProfile];
 
 const loginForm = document.querySelector('#login-form');
 const emailInput = document.querySelector('#login-email');
@@ -156,6 +176,12 @@ let calendarCursor;
 let selectedCalendarDate;
 let editingAbsenceId = null;
 let currentNotificationFilter = 'all';
+let trainerSelectedTraining = null;
+let trainerParticipationFilter = 'all';
+let trainerEditingMemberId = null;
+let trainerCalendarCursor = null;
+let trainerSelectedDate = null;
+let trainerPendingCancellation = null;
 
 function getCurrentUser() {
   try {
@@ -260,6 +286,34 @@ function renderRoute() {
       return;
     }
     showOnly(trainerDashboard);
+    initializeTrainerDashboard();
+    return;
+  }
+
+  if (route === '#trainer-participation') {
+    if (user?.role !== 'trainer') { window.location.replace('#login'); return; }
+    showOnly(trainerParticipation);
+    initializeTrainerParticipation();
+    return;
+  }
+
+  if (route === '#trainer-calendar') {
+    if (user?.role !== 'trainer') { window.location.replace('#login'); return; }
+    showOnly(trainerCalendar);
+    initializeTrainerCalendar();
+    return;
+  }
+
+  if (route === '#trainer-notifications') {
+    if (user?.role !== 'trainer') { window.location.replace('#login'); return; }
+    showOnly(trainerNotifications);
+    initializeTrainerNotifications();
+    return;
+  }
+
+  if (route === '#trainer-profile') {
+    if (user?.role !== 'trainer') { window.location.replace('#login'); return; }
+    showOnly(trainerProfile);
     return;
   }
 
@@ -410,18 +464,27 @@ function saveTrainingState(state) {
   renderTrainingState();
 }
 
+function isNextTrainingLocationCancelled(location) {
+  if (!location) return false;
+  return getTrainingsForDate(parseDateKey(NEXT_TRAINING_DATE)).some((training) => training.location === location && training.cancelled);
+}
+
 function renderTrainingState() {
   const state = getTrainingState();
   const isDeclined = state.status === 'declined';
   const isAttending = state.status === 'attending';
   const isAbsenceLocked = state.source === 'absence';
+  const isCancellationLocked = isNextTrainingLocationCancelled(state.location);
 
   trainingCard.classList.toggle('is-declined', isDeclined);
   declinedOverlay.hidden = !isDeclined;
   trainingError.hidden = true;
   trainingStatus.className = 'training-status';
 
-  if (isDeclined) {
+  if (isCancellationLocked) {
+    trainingStatus.textContent = 'Training abgesagt';
+    trainingStatus.classList.add('declined');
+  } else if (isDeclined) {
     trainingStatus.textContent = state.source === 'absence' ? 'Längere Abwesenheit' : 'Abgemeldet';
     trainingStatus.classList.add('declined');
   } else if (isAttending) {
@@ -438,9 +501,9 @@ function renderTrainingState() {
   declinedOverlay.querySelector('span').textContent = isAbsenceLocked
     ? 'Die Teilnahme kann nach dem Bearbeiten oder Löschen der Abwesenheit wieder geändert werden.'
     : 'Klicke hier, um die Abmeldung zurückzuziehen.';
-  trainingLocation.disabled = isAttending || isAbsenceLocked;
-  joinButton.disabled = isAttending || isAbsenceLocked;
-  declineButton.disabled = isAbsenceLocked;
+  trainingLocation.disabled = isAttending || isAbsenceLocked || isCancellationLocked;
+  joinButton.disabled = isAttending || isAbsenceLocked || isCancellationLocked;
+  declineButton.disabled = isAbsenceLocked || isCancellationLocked;
   joinButton.textContent = isAttending ? 'Angemeldet' : 'Anmelden';
 }
 
@@ -449,6 +512,10 @@ joinButton.addEventListener('click', () => {
   if (!location) {
     trainingError.hidden = false;
     trainingLocation.focus();
+    return;
+  }
+  if (isNextTrainingLocationCancelled(location)) {
+    showToast('Dieses Training wurde abgesagt. Weitere Anmeldungen sind nicht möglich.');
     return;
   }
 
@@ -461,6 +528,11 @@ trainingLocation.addEventListener('change', () => {
 });
 
 declineButton.addEventListener('click', () => {
+  const trainings = getTrainingsForDate(parseDateKey(NEXT_TRAINING_DATE));
+  if (isNextTrainingLocationCancelled(trainingLocation.value) || (trainings.length && trainings.every((training) => training.cancelled))) {
+    showToast('Das Training wurde abgesagt; deine ursprüngliche Teilnahme bleibt gespeichert.');
+    return;
+  }
   saveTrainingState({ status: 'declined', location: trainingLocation.value, source: 'manual' });
   showToast('Du wurdest vom Training abgemeldet.');
 });
@@ -538,8 +610,52 @@ function isPastDate(date) {
   return date < todayAtMidnight();
 }
 
+function getStoredArray(key) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredArray(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function trainingIdentifier(dateKey, training) {
+  return training.id || `regular-${dateKey}-${training.location}-${training.time}`.toLowerCase().replaceAll(/[^a-z0-9äöü-]+/gi, '-');
+}
+
+function getSpecialTrainings() {
+  return getStoredArray(SPECIAL_TRAININGS_KEY);
+}
+
+function getCancelledTrainings() {
+  return getStoredArray(CANCELLED_TRAININGS_KEY);
+}
+
+function getCancelledTraining(trainingId) {
+  return getCancelledTrainings().find((entry) => entry.trainingId === trainingId) || null;
+}
+
 function getTrainingsForDate(date) {
-  return TRAINING_SCHEDULE[date.getDay()] || [];
+  const dateKey = formatDateKey(date);
+  const regular = (TRAINING_SCHEDULE[date.getDay()] || []).map((training) => ({
+    ...training,
+    id: trainingIdentifier(dateKey, training),
+    date: dateKey,
+    title: 'Taekwondo-Training',
+    type: 'regular',
+  }));
+  const colorByLocation = { Frauenfeld: 'frauenfeld', Pfäffikon: 'pfaeffikon', Turbenthal: 'turbenthal' };
+  const specials = getSpecialTrainings()
+    .filter((training) => training.date === dateKey)
+    .map((training) => ({ ...training, color: colorByLocation[training.location] || 'frauenfeld', type: 'special' }));
+  return [...regular, ...specials].map((training) => ({
+    ...training,
+    cancelled: Boolean(getCancelledTraining(training.id)),
+  }));
 }
 
 function findNextTrainingDate() {
@@ -644,13 +760,15 @@ function renderCalendar() {
     if (status === 'attending') button.classList.add('is-attending');
     if (status === 'declined') button.classList.add('is-declined');
 
+    const hasCancelledTraining = trainings.some((training) => training.cancelled);
+    if (hasCancelledTraining) button.classList.add('has-cancelled-training');
     const statusIcon = status === 'attending'
       ? '<span class="calendar-status-icon attending" aria-label="Angemeldet">✓</span>'
       : status === 'declined'
         ? '<span class="calendar-status-icon declined" aria-label="Abgemeldet">×</span>'
         : '';
     const dots = trainings
-      .map((training) => `<i class="location-dot location-${training.color}" title="${escapeHTML(training.location)}"></i>`)
+      .map((training) => `${training.type === 'special' ? '<b class="student-special-star" title="Spezialtraining">☆</b>' : ''}<i class="location-dot location-${training.color}" title="${escapeHTML(training.location)}"></i>${training.cancelled ? '<b class="student-cancelled-mark" title="Abgesagt">×</b>' : ''}`)
       .join('');
 
     button.innerHTML = `
@@ -687,6 +805,7 @@ function renderCalendarDetail() {
     : '';
 
   const trainingMarkup = trainings.map((training) => {
+    const cancelled = training.cancelled;
     const selected = !absence && participation.status === 'attending'
       && participation.location === training.location
       && (!participation.time || participation.time === training.time);
@@ -699,7 +818,12 @@ function renderCalendarDetail() {
     let action = 'join';
     let buttonClass = 'calendar-training-action primary';
 
-    if (selected) {
+    if (cancelled) {
+      stateMarkup = `<p class="calendar-registration-state declined">× Training abgesagt${selected ? ' · Deine Anmeldung bleibt gespeichert.' : '.'}</p>`;
+      iconMarkup = '<span class="calendar-item-icon declined" aria-label="Abgesagt">×</span>';
+      buttonLabel = 'Training abgesagt';
+      buttonClass = 'calendar-training-action danger';
+    } else if (selected) {
       stateMarkup = '<p class="calendar-registration-state">✓ Du bist angemeldet.</p>';
       iconMarkup = '<span class="calendar-item-icon" aria-label="Angemeldet">✓</span>';
       buttonLabel = 'Vom Training abmelden';
@@ -711,15 +835,16 @@ function renderCalendarDetail() {
       buttonLabel = 'Erneut für dieses Training anmelden';
     }
 
-    const locked = isPast || Boolean(absence);
+    const locked = isPast || Boolean(absence) || cancelled;
     if (isPast) buttonLabel = 'Vergangenes Training';
     if (absence) buttonLabel = 'Durch Abwesenheit gesperrt';
+    if (cancelled) buttonLabel = 'Training abgesagt';
 
     return `
-      <article class="calendar-training-item${selected ? ' selected-training' : ''}${declined ? ' declined-training' : ''}">
+      <article class="calendar-training-item${selected && !cancelled ? ' selected-training' : ''}${declined ? ' declined-training' : ''}${cancelled ? ' cancelled-training' : ''}">
         <div>
           <h3 class="calendar-training-location"><i class="location-dot location-${training.color}"></i>${escapeHTML(training.location)}</h3>
-          <p>Taekwondo-Training</p>
+          <p>${escapeHTML(training.title || 'Taekwondo-Training')}${training.type === 'special' ? ' · Spezialtraining' : ''}</p>
           <p class="calendar-training-time">${escapeHTML(training.time)}</p>
           ${stateMarkup}
         </div>
@@ -1344,6 +1469,417 @@ document.querySelectorAll('[data-student-profile-open]').forEach((button) => {
     closeHeaderPanels();
     window.location.hash = '#profile';
   });
+});
+
+// Trainersicht: additive Demo-Verwaltung auf Basis der bestehenden Schülerdaten.
+function trainerFormatDate(dateKey, withWeekday = false) {
+  return new Intl.DateTimeFormat('de-CH', {
+    ...(withWeekday ? { weekday: 'long' } : {}),
+    day: '2-digit', month: '2-digit', year: 'numeric',
+  }).format(parseDateKey(dateKey));
+}
+
+function trainerStatusLabel(status) {
+  return status === 'attending' ? 'Angemeldet' : status === 'declined' ? 'Abgemeldet' : 'Offen';
+}
+
+function trainerStatusIcon(status) {
+  return status === 'attending' ? '✓' : status === 'declined' ? '×' : '○';
+}
+
+function getTrainerMemberOverrides() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TRAINER_MEMBER_STATUS_KEY));
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function getTrainerDemoAbsences() {
+  const saved = localStorage.getItem(TRAINER_MEMBER_ABSENCE_KEY);
+  if (saved === null) {
+    const seed = [
+      { id: 'demo-absence-sophie', memberId: 'sophie-keller', start: '2026-12-21', end: '2027-01-03', reason: 'Ferien' },
+      { id: 'demo-absence-leon', memberId: 'leon-mueller', start: '2027-01-04', end: '2027-01-18', reason: 'Persönliche Gründe' },
+    ];
+    saveStoredArray(TRAINER_MEMBER_ABSENCE_KEY, seed);
+    return seed;
+  }
+  return getStoredArray(TRAINER_MEMBER_ABSENCE_KEY);
+}
+
+function getMemberAbsenceForDate(memberId, dateKey) {
+  if (memberId === 'luca-simeon') return getAbsenceForDate(dateKey);
+  return getTrainerDemoAbsences().find((entry) => entry.memberId === memberId && dateKey >= entry.start && dateKey <= entry.end) || null;
+}
+
+function getTrainerMemberStatus(member, training) {
+  if (getMemberAbsenceForDate(member.id, training.date)) return 'declined';
+  if (member.id === 'luca-simeon') {
+    const state = getParticipationMap()[training.date];
+    if (!state) return 'open';
+    if (state.status === 'attending') {
+      return state.location === training.location && (!state.time || state.time === training.time) ? 'attending' : 'open';
+    }
+    if (state.status === 'declined' && (!state.location || state.location === training.location)) return 'declined';
+    return 'open';
+  }
+  const overrides = getTrainerMemberOverrides();
+  const override = overrides[training.id]?.[member.id];
+  if (override) return override;
+  const defaults = ['attending', 'attending', 'declined', 'open', 'attending', 'open', 'declined'];
+  return defaults[TRAINER_MEMBERS.findIndex((entry) => entry.id === member.id) % defaults.length];
+}
+
+function setTrainerMemberStatus(memberId, training, status) {
+  if (memberId === 'luca-simeon') {
+    setParticipation(training.date, status === 'open'
+      ? { status: 'open', location: '' }
+      : { status, location: training.location, time: training.time, source: 'trainer' });
+    return;
+  }
+  const overrides = getTrainerMemberOverrides();
+  overrides[training.id] = overrides[training.id] || {};
+  overrides[training.id][memberId] = status;
+  localStorage.setItem(TRAINER_MEMBER_STATUS_KEY, JSON.stringify(overrides));
+}
+
+function getTrainerCounts(training) {
+  const counts = { attending: 0, declined: 0, open: 0 };
+  TRAINER_MEMBERS.forEach((member) => { counts[getTrainerMemberStatus(member, training)] += 1; });
+  return counts;
+}
+
+function trainerStatsMarkup(counts) {
+  return ['attending', 'declined', 'open'].map((status) => `<div class="trainer-stat ${status}"><strong>${counts[status]}</strong><span>${trainerStatusLabel(status)}</span></div>`).join('');
+}
+
+function trainerProgressMarkup(counts) {
+  const total = Math.max(1, counts.attending + counts.declined + counts.open);
+  return ['attending', 'declined', 'open'].map((status) => `<span style="width:${(counts[status] / total) * 100}%"></span>`).join('');
+}
+
+function findNextTrainerTraining(location, fromDate = todayAtMidnight()) {
+  const cursor = new Date(fromDate);
+  for (let index = 0; index < 370; index += 1) {
+    const training = getTrainingsForDate(cursor).find((entry) => entry.location === location && !entry.cancelled);
+    if (training) return training;
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return null;
+}
+
+function setTrainerSelectedTraining(training) {
+  trainerSelectedTraining = training;
+  if (training) sessionStorage.setItem(TRAINER_SELECTED_TRAINING_KEY, JSON.stringify(training));
+}
+
+function getTrainerSelectedTraining() {
+  if (trainerSelectedTraining) {
+    const current = getTrainingsForDate(parseDateKey(trainerSelectedTraining.date)).find((entry) => entry.id === trainerSelectedTraining.id);
+    if (current) return current;
+  }
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(TRAINER_SELECTED_TRAINING_KEY));
+    if (saved?.id && saved?.date) {
+      const current = getTrainingsForDate(parseDateKey(saved.date)).find((entry) => entry.id === saved.id);
+      if (current) return current;
+    }
+  } catch { /* leerer Sitzungswert */ }
+  return findNextTrainerTraining('Pfäffikon');
+}
+
+function initializeTrainerDashboard() {
+  const locationSelect = document.querySelector('#trainer-dashboard-location');
+  const training = findNextTrainerTraining(locationSelect.value) || findNextTrainerTraining(TRAINER_LOCATIONS[0]);
+  if (!training) return;
+  setTrainerSelectedTraining(training);
+  const date = parseDateKey(training.date);
+  const counts = getTrainerCounts(training);
+  document.querySelector('#trainer-next-day').textContent = String(date.getDate()).padStart(2, '0');
+  document.querySelector('#trainer-next-month-label').textContent = MONTH_NAMES[date.getMonth()].slice(0, 3).toUpperCase();
+  document.querySelector('#trainer-next-title').textContent = training.title;
+  document.querySelector('#trainer-next-date').textContent = `${trainerFormatDate(training.date, true)} · ${training.time}`;
+  document.querySelector('#trainer-next-location-label').textContent = training.location;
+  document.querySelector('#trainer-next-location-dot').className = `location-dot location-${training.color}`;
+  document.querySelector('#trainer-next-type').textContent = training.type === 'special' ? 'Spezialtraining' : 'Reguläres Training';
+  document.querySelector('#trainer-dashboard-stats').innerHTML = trainerStatsMarkup(counts);
+  document.querySelector('#trainer-dashboard-progress').innerHTML = trainerProgressMarkup(counts);
+  document.querySelector('#trainer-dashboard-group-count').textContent = `${TRAINER_MEMBERS.length} Mitglieder in dieser fiktiven Trainingsgruppe`;
+}
+
+document.querySelector('#trainer-dashboard-location').addEventListener('change', initializeTrainerDashboard);
+document.querySelector('#trainer-open-participation').addEventListener('click', () => { window.location.hash = '#trainer-participation'; });
+document.querySelectorAll('[data-trainer-nav]').forEach((button) => button.addEventListener('click', () => { window.location.hash = `#trainer-${button.dataset.trainerNav}`; }));
+document.querySelectorAll('[data-trainer-dashboard]').forEach((button) => button.addEventListener('click', () => { window.location.hash = '#trainer'; }));
+
+function initializeTrainerParticipation() {
+  const training = getTrainerSelectedTraining() || findNextTrainerTraining('Pfäffikon');
+  if (!training) return;
+  setTrainerSelectedTraining(training);
+  document.querySelector('#trainer-participation-summary').innerHTML = `<small>Training</small><h2>${escapeHTML(trainerFormatDate(training.date, true))} · ${escapeHTML(training.time)}</h2><p><i class="location-dot location-${training.color}"></i>${escapeHTML(training.location)}${training.type === 'special' ? ' · Spezialtraining' : ''}</p>`;
+  renderTrainerParticipation();
+}
+
+function renderTrainerParticipation() {
+  const training = getTrainerSelectedTraining();
+  if (!training) return;
+  const counts = getTrainerCounts(training);
+  document.querySelector('#trainer-participation-stats').innerHTML = trainerStatsMarkup(counts);
+  const search = document.querySelector('#trainer-member-search').value.trim().toLowerCase();
+  const visible = TRAINER_MEMBERS.filter((member) => {
+    const status = getTrainerMemberStatus(member, training);
+    const matchesSearch = `${member.first} ${member.last} ${member.belt}`.toLowerCase().includes(search);
+    return matchesSearch && (trainerParticipationFilter === 'all' || trainerParticipationFilter === status);
+  });
+  document.querySelector('#trainer-member-list').innerHTML = `<div class="trainer-member-header"><span>Name</span><span>Status</span><span>Aktion</span></div>${visible.length ? visible.map((member) => {
+    const status = getTrainerMemberStatus(member, training);
+    const absence = getMemberAbsenceForDate(member.id, training.date);
+    const memberNote = `${escapeHTML(member.belt)}${member.id === 'luca-simeon' ? ' · Demo-Schülerkonto' : ''}${absence ? ' · Längere Abwesenheit' : ''}`;
+    const editLabel = absence
+      ? `Status von ${escapeHTML(member.first)} ${escapeHTML(member.last)} ist durch eine längere Abwesenheit festgelegt`
+      : `Status von ${escapeHTML(member.first)} ${escapeHTML(member.last)} bearbeiten`;
+    return `<div class="trainer-member-row"><div><strong>${escapeHTML(member.first)} ${escapeHTML(member.last)}</strong><small>${memberNote}</small></div><span class="trainer-member-status ${status}">${trainerStatusIcon(status)} ${trainerStatusLabel(status)}</span><button class="trainer-edit-status" type="button" data-trainer-member-edit="${member.id}" aria-label="${editLabel}"${absence ? ' disabled title="Längere Abwesenheiten haben Vorrang"' : ''}><svg viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/></svg></button></div>`;
+  }).join('') : '<div class="trainer-empty-row">Keine passenden Mitglieder gefunden.</div>'}`;
+}
+
+document.querySelector('#trainer-member-search').addEventListener('input', renderTrainerParticipation);
+document.querySelectorAll('[data-trainer-status-filter]').forEach((button) => button.addEventListener('click', () => {
+  trainerParticipationFilter = button.dataset.trainerStatusFilter;
+  document.querySelectorAll('[data-trainer-status-filter]').forEach((entry) => entry.classList.toggle('is-active', entry === button));
+  renderTrainerParticipation();
+}));
+document.querySelector('#trainer-member-list').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-trainer-member-edit]');
+  if (!button) return;
+  trainerEditingMemberId = button.dataset.trainerMemberEdit;
+  const member = TRAINER_MEMBERS.find((entry) => entry.id === trainerEditingMemberId);
+  document.querySelector('#trainer-status-member').textContent = `${member.first} ${member.last}`;
+  document.querySelector('#trainer-status-select').value = getTrainerMemberStatus(member, getTrainerSelectedTraining());
+  document.querySelector('#trainer-status-dialog').showModal();
+});
+document.querySelector('#trainer-status-save').addEventListener('click', (event) => {
+  event.preventDefault();
+  const training = getTrainerSelectedTraining();
+  setTrainerMemberStatus(trainerEditingMemberId, training, document.querySelector('#trainer-status-select').value);
+  document.querySelector('#trainer-status-dialog').close();
+  renderTrainerParticipation();
+  showToast('Teilnahmestatus wurde gespeichert.');
+});
+
+function initializeTrainerCalendar() {
+  const selected = getTrainerSelectedTraining();
+  if (!trainerSelectedDate) trainerSelectedDate = selected ? parseDateKey(selected.date) : findNextTrainingDate();
+  if (!trainerCalendarCursor) trainerCalendarCursor = new Date(trainerSelectedDate.getFullYear(), trainerSelectedDate.getMonth(), 1);
+  const monthSelect = document.querySelector('#trainer-calendar-month');
+  const yearSelect = document.querySelector('#trainer-calendar-year');
+  if (!monthSelect.options.length) {
+    MONTH_NAMES.forEach((month, index) => monthSelect.add(new Option(month, String(index))));
+    for (let year = 2025; year <= 2032; year += 1) yearSelect.add(new Option(String(year), String(year)));
+  }
+  renderTrainerCalendar();
+}
+
+function renderTrainerCalendar() {
+  const year = trainerCalendarCursor.getFullYear();
+  const month = trainerCalendarCursor.getMonth();
+  document.querySelector('#trainer-calendar-month').value = String(month);
+  document.querySelector('#trainer-calendar-year').value = String(year);
+  const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+  const days = new Date(year, month + 1, 0).getDate();
+  const previousDays = new Date(year, month, 0).getDate();
+  let markup = '';
+  for (let cell = 0; cell < 42; cell += 1) {
+    let day; let date; let outside = false;
+    if (cell < firstWeekday) { day = previousDays - firstWeekday + cell + 1; date = new Date(year, month - 1, day); outside = true; }
+    else if (cell >= firstWeekday + days) { day = cell - firstWeekday - days + 1; date = new Date(year, month + 1, day); outside = true; }
+    else { day = cell - firstWeekday + 1; date = new Date(year, month, day); }
+    const dateKey = formatDateKey(date);
+    const trainings = getTrainingsForDate(date);
+    const markers = trainings.map((training) => `${training.type === 'special' ? '<b class="trainer-special-star">☆</b>' : ''}<i class="location-dot location-${training.color}"></i>${training.cancelled ? '<b class="trainer-cancelled-mark">×</b>' : ''}`).join('');
+    markup += `<button class="trainer-calendar-day${outside ? ' outside' : ''}${dateKey === formatDateKey(trainerSelectedDate) ? ' selected' : ''}${trainings.some((entry) => entry.cancelled) ? ' cancelled' : ''}" type="button" ${outside ? 'disabled' : `data-trainer-date="${dateKey}"`}><strong>${day}</strong><span class="trainer-calendar-markers">${markers}</span></button>`;
+  }
+  document.querySelector('#trainer-calendar-grid').innerHTML = markup;
+  renderTrainerCalendarDetail();
+  renderTrainerUpcomingAbsences();
+}
+
+function renderTrainerCalendarDetail() {
+  const dateKey = formatDateKey(trainerSelectedDate);
+  const trainings = getTrainingsForDate(trainerSelectedDate);
+  const container = document.querySelector('#trainer-calendar-detail');
+  container.innerHTML = `<h2>${escapeHTML(trainerFormatDate(dateKey, true))}</h2><p>Trainingseinheiten am ausgewählten Tag</p>${trainings.length ? `<div class="trainer-training-admin-list">${trainings.map((training) => {
+    const counts = getTrainerCounts(training);
+    return `<article class="trainer-training-admin${training.cancelled ? ' cancelled' : ''}"><div class="trainer-training-admin-head"><div><h3><i class="location-dot location-${training.color}"></i>${escapeHTML(training.location)}</h3><p>${escapeHTML(training.title)} · ${escapeHTML(training.time)}</p></div><span class="trainer-tag">${training.type === 'special' ? 'Spezialtraining' : 'Reguläres Training'}</span></div><div class="trainer-stat-grid">${trainerStatsMarkup(counts)}</div><button class="trainer-cancel-training" type="button" data-trainer-cancel="${escapeHTML(training.id)}" ${training.cancelled || isPastDate(trainerSelectedDate) ? 'disabled' : ''}>${training.cancelled ? 'Training ist abgesagt' : isPastDate(trainerSelectedDate) ? 'Vergangenes Training' : 'Training absagen'}</button></article>`;
+  }).join('')}</div>` : '<div class="trainer-empty-row">An diesem Tag finden keine Trainings statt.</div>'}`;
+}
+
+function renderTrainerUpcomingAbsences() {
+  const todayKey = formatDateKey(todayAtMidnight());
+  const entries = [
+    ...getAbsences().filter((entry) => entry.end >= todayKey).map((entry) => ({ ...entry, memberId: 'luca-simeon' })),
+    ...getTrainerDemoAbsences().filter((entry) => entry.end >= todayKey),
+  ].sort((a, b) => a.start.localeCompare(b.start));
+  document.querySelector('#trainer-upcoming-absences').innerHTML = entries.length ? entries.map((entry) => {
+    const member = TRAINER_MEMBERS.find((item) => item.id === entry.memberId);
+    return `<div class="trainer-absence-row"><span class="trainer-absence-icon">▣</span><div><strong>${escapeHTML(member ? `${member.first} ${member.last}` : 'Trainingsmitglied')}</strong><span>${formatDisplayDate(entry.start)} – ${formatDisplayDate(entry.end)}${entry.reason ? ` · ${escapeHTML(entry.reason)}` : ''}</span></div></div>`;
+  }).join('') : '<div class="trainer-empty-row">Keine bevorstehenden längeren Abwesenheiten.</div>';
+}
+
+document.querySelector('#trainer-calendar-grid').addEventListener('click', (event) => {
+  const day = event.target.closest('[data-trainer-date]');
+  if (!day) return;
+  trainerSelectedDate = parseDateKey(day.dataset.trainerDate);
+  renderTrainerCalendar();
+});
+document.querySelector('#trainer-previous-month').addEventListener('click', () => { trainerCalendarCursor = new Date(trainerCalendarCursor.getFullYear(), trainerCalendarCursor.getMonth() - 1, 1); trainerSelectedDate = findFirstTrainingInMonth(trainerCalendarCursor.getFullYear(), trainerCalendarCursor.getMonth()); renderTrainerCalendar(); });
+document.querySelector('#trainer-next-month').addEventListener('click', () => { trainerCalendarCursor = new Date(trainerCalendarCursor.getFullYear(), trainerCalendarCursor.getMonth() + 1, 1); trainerSelectedDate = findFirstTrainingInMonth(trainerCalendarCursor.getFullYear(), trainerCalendarCursor.getMonth()); renderTrainerCalendar(); });
+document.querySelector('#trainer-calendar-month').addEventListener('change', (event) => { trainerCalendarCursor = new Date(Number(document.querySelector('#trainer-calendar-year').value), Number(event.target.value), 1); trainerSelectedDate = findFirstTrainingInMonth(trainerCalendarCursor.getFullYear(), trainerCalendarCursor.getMonth()); renderTrainerCalendar(); });
+document.querySelector('#trainer-calendar-year').addEventListener('change', (event) => { trainerCalendarCursor = new Date(Number(event.target.value), Number(document.querySelector('#trainer-calendar-month').value), 1); trainerSelectedDate = findFirstTrainingInMonth(trainerCalendarCursor.getFullYear(), trainerCalendarCursor.getMonth()); renderTrainerCalendar(); });
+
+document.querySelector('#trainer-create-special').addEventListener('click', () => {
+  const date = trainerSelectedDate && !isPastDate(trainerSelectedDate) ? trainerSelectedDate : todayAtMidnight();
+  document.querySelector('#trainer-special-date').value = formatDateKey(date);
+  document.querySelector('#trainer-special-start').value = '10:00';
+  document.querySelector('#trainer-special-end').value = '11:30';
+  document.querySelector('#trainer-special-error').hidden = true;
+  document.querySelector('#trainer-special-dialog').showModal();
+});
+document.querySelectorAll('[data-close-special]').forEach((button) => button.addEventListener('click', () => document.querySelector('#trainer-special-dialog').close()));
+document.querySelector('#trainer-special-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const title = document.querySelector('#trainer-special-title').value.trim();
+  const date = document.querySelector('#trainer-special-date').value;
+  const start = document.querySelector('#trainer-special-start').value;
+  const end = document.querySelector('#trainer-special-end').value;
+  const error = document.querySelector('#trainer-special-error');
+  error.hidden = true;
+  if (!title || !date || !start || !end || start >= end || parseDateKey(date) < todayAtMidnight()) {
+    error.textContent = 'Bitte erfasse einen gültigen zukünftigen Termin mit einer Endzeit nach der Startzeit.';
+    error.hidden = false;
+    return;
+  }
+  const special = {
+    id: `special-${Date.now().toString(36)}`, title, date, start, end,
+    time: `${start}–${end} Uhr`, location: document.querySelector('#trainer-special-location').value,
+    equipment: document.querySelector('#trainer-special-equipment').value.trim(),
+  };
+  const specials = getSpecialTrainings();
+  specials.push(special);
+  saveStoredArray(SPECIAL_TRAININGS_KEY, specials);
+  event.target.reset();
+  document.querySelector('#trainer-special-dialog').close();
+  trainerSelectedDate = parseDateKey(date);
+  trainerCalendarCursor = new Date(trainerSelectedDate.getFullYear(), trainerSelectedDate.getMonth(), 1);
+  renderTrainerCalendar();
+  showToast('Spezialtraining wurde erstellt und ist im Schülerkalender sichtbar.');
+});
+
+document.querySelector('#trainer-calendar-detail').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-trainer-cancel]');
+  if (!button || button.disabled) return;
+  const training = getTrainingsForDate(trainerSelectedDate).find((entry) => entry.id === button.dataset.trainerCancel);
+  if (!training) return;
+  trainerPendingCancellation = training;
+  document.querySelector('#trainer-cancel-description').textContent = `${training.title} am ${trainerFormatDate(training.date)} in ${training.location} (${training.time}). Bestehende Anmeldungen bleiben gespeichert.`;
+  document.querySelector('#trainer-cancel-reason').value = '';
+  document.querySelector('#trainer-cancel-dialog').showModal();
+});
+
+function publishTrainerNotification(notification) {
+  const notifications = getNotifications();
+  if (!notifications.some((entry) => entry.id === notification.id)) {
+    notifications.push(notification);
+    saveNotifications(notifications);
+  }
+}
+
+document.querySelector('#trainer-confirm-cancel').addEventListener('click', (event) => {
+  event.preventDefault();
+  if (!trainerPendingCancellation || getCancelledTraining(trainerPendingCancellation.id)) return;
+  const reason = document.querySelector('#trainer-cancel-reason').value.trim();
+  const cancellations = getCancelledTrainings();
+  cancellations.push({
+    id: `cancel-${Date.now().toString(36)}`,
+    trainingId: trainerPendingCancellation.id,
+    date: trainerPendingCancellation.date,
+    location: trainerPendingCancellation.location,
+    time: trainerPendingCancellation.time,
+    reason,
+    cancelledAt: new Date().toISOString(),
+  });
+  saveStoredArray(CANCELLED_TRAININGS_KEY, cancellations);
+  publishTrainerNotification({
+    id: `cancelled-notice-${trainerPendingCancellation.id}`,
+    title: `Trainingsausfall in ${trainerPendingCancellation.location}`,
+    category: 'Trainingsausfall',
+    publishedAt: formatDateKey(todayAtMidnight()),
+    sender: `${TRAINER_PROFILE_DATA.first} ${TRAINER_PROFILE_DATA.last}`,
+    targetLocations: [trainerPendingCancellation.location],
+    body: `Das Training am ${trainerFormatDate(trainerPendingCancellation.date)} um ${trainerPendingCancellation.time} wurde abgesagt.${reason ? ` Grund: ${reason}.` : ''} Bestehende Anmeldungen bleiben gespeichert; es sind keine weiteren Anmeldungen möglich.`,
+  });
+  document.querySelector('#trainer-cancel-dialog').close();
+  trainerPendingCancellation = null;
+  renderTrainerCalendar();
+  showToast('Training wurde abgesagt und die Mitteilung veröffentlicht.');
+});
+
+function trainerMessageDraft() {
+  const equipment = document.querySelector('#trainer-message-equipment').value.trim();
+  const body = document.querySelector('#trainer-message-body').value.trim();
+  return {
+    title: document.querySelector('#trainer-message-title').value.trim(),
+    category: document.querySelector('#trainer-message-category').value,
+    target: document.querySelector('#trainer-message-target').value,
+    equipment,
+    body: `${body}${equipment ? `\n\nBenötigte Ausrüstung: ${equipment}` : ''}`,
+  };
+}
+
+function validateTrainerMessage(draft) {
+  const error = document.querySelector('#trainer-message-error');
+  error.hidden = true;
+  if (!draft.title || !document.querySelector('#trainer-message-body').value.trim()) {
+    error.textContent = 'Bitte erfasse einen Titel und einen Mitteilungstext.';
+    error.hidden = false;
+    return false;
+  }
+  return true;
+}
+
+function initializeTrainerNotifications() {
+  renderTrainerPublishedNotifications();
+}
+
+function renderTrainerPublishedNotifications() {
+  const notifications = getNotifications().sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  document.querySelector('#trainer-published-list').innerHTML = notifications.length ? notifications.map((notification) => `<article class="trainer-published-item"><span class="notification-category">${escapeHTML(notification.category)}</span><h3>${escapeHTML(notification.title)}</h3><small>${formatNotificationDate(notification.publishedAt)} · ${escapeHTML((notification.targetLocations || ['Alle Standorte']).join(', '))} · ${escapeHTML(notification.sender)}</small><p>${escapeHTML(notification.body)}</p></article>`).join('') : '<div class="trainer-empty-row">Noch keine Mitteilungen veröffentlicht.</div>';
+}
+
+document.querySelector('#trainer-message-preview').addEventListener('click', () => {
+  const draft = trainerMessageDraft();
+  if (!validateTrainerMessage(draft)) return;
+  document.querySelector('#trainer-message-preview-content').innerHTML = `<span class="notification-category">${escapeHTML(draft.category)}</span><h2>${escapeHTML(draft.title)}</h2><p>${escapeHTML(draft.body)}</p><small>Empfänger: ${escapeHTML(draft.target)}</small>`;
+  document.querySelector('#trainer-message-preview-dialog').showModal();
+});
+document.querySelector('#trainer-message-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const draft = trainerMessageDraft();
+  if (!validateTrainerMessage(draft)) return;
+  publishTrainerNotification({
+    id: `trainer-notice-${Date.now().toString(36)}`,
+    title: draft.title,
+    category: draft.category,
+    publishedAt: formatDateKey(todayAtMidnight()),
+    sender: `${TRAINER_PROFILE_DATA.first} ${TRAINER_PROFILE_DATA.last}`,
+    targetLocations: [draft.target],
+    body: draft.body,
+    equipment: draft.equipment,
+  });
+  event.target.reset();
+  renderTrainerPublishedNotifications();
+  showToast('Mitteilung wurde veröffentlicht und an betroffene Mitglieder verteilt.');
 });
 
 window.addEventListener('hashchange', renderRoute);

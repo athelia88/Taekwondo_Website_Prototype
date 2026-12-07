@@ -615,17 +615,83 @@
     </section>
 
     <section class="app-screen portal-screen trainer-screen" id="trainer-dashboard" hidden aria-labelledby="trainer-title">
-      <header class="portal-header">
-        <a class="portal-logo" href="#start" data-public-link><span class="mini-mark">T</span><strong>NOËL'S TAEKWONDO</strong></a>
-        <button class="trainer-logout" type="button" data-logout>Abmelden</button>
+      <header class="portal-header trainer-portal-header">
+        <a class="portal-logo" href="#start" data-public-link aria-label="Zur öffentlichen Website"><span class="mini-mark">T</span><strong>NOËL'S TAEKWONDO</strong></a>
+        <button class="portal-icon" type="button" data-trainer-nav="profile" aria-label="Trainerprofil öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></button>
       </header>
-      <main class="trainer-placeholder">
-        <p class="eyebrow">TRAINERBEREICH</p>
-        <h1 id="trainer-title">Hallo Bunni!</h1>
-        <p>Die Anmeldung funktioniert. Das Trainer-Dashboard wird im nächsten Schritt gemeinsam aufgebaut.</p>
-        <button class="button button-primary" type="button" data-logout>Zurück zum Login</button>
+      <main class="trainer-main">
+        <div class="trainer-intro"><p class="eyebrow">TRAINERBEREICH</p><h1 id="trainer-title">Willkommen zurück, Bunni!</h1><p>Verwalte deine Trainings und behalte die Teilnahmen im Überblick.</p></div>
+        <article class="trainer-next-card">
+          <div class="trainer-card-topline"><span>Nächstes Training</span><span class="trainer-tag" id="trainer-next-type">Reguläres Training</span></div>
+          <div class="trainer-next-summary">
+            <div class="trainer-date-block"><strong id="trainer-next-day">–</strong><span id="trainer-next-month-label">–</span></div>
+            <div><h2 id="trainer-next-title">Taekwondo-Training</h2><p id="trainer-next-date"></p><p class="trainer-location-line"><i class="location-dot location-pfaeffikon" id="trainer-next-location-dot"></i><span id="trainer-next-location-label"></span></p></div>
+          </div>
+          <label class="trainer-field-label" for="trainer-dashboard-location">Trainingsstandort auswählen</label>
+          <select class="trainer-select" id="trainer-dashboard-location"><option>Pfäffikon</option><option>Frauenfeld</option><option>Turbenthal</option></select>
+          <div class="trainer-stat-grid" id="trainer-dashboard-stats"></div>
+          <div class="trainer-progress" id="trainer-dashboard-progress" aria-label="Verteilung der Teilnahmestatus"></div>
+          <p class="trainer-group-count" id="trainer-dashboard-group-count"></p>
+          <button class="trainer-primary-button" id="trainer-open-participation" type="button">Teilnahmeübersicht öffnen</button>
+        </article>
+        <div class="trainer-dashboard-grid">
+          <button class="trainer-dashboard-tile" type="button" data-trainer-nav="calendar"><span class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></svg></span><span><strong>Trainingskalender</strong><small>Trainings planen und verwalten</small></span></button>
+          <button class="trainer-dashboard-tile" type="button" data-trainer-nav="participation"><span class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 21c0-4 2.5-7 6-7s6 3 6 7M13 15c4-1 8 2 8 6"/></svg></span><span><strong>Trainingsmitglieder</strong><small>Teilnahmen und Abwesenheiten</small></span></button>
+          <button class="trainer-dashboard-tile" type="button" data-trainer-nav="notifications"><span class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 17-6v12L3 11Z"/><path d="M7 12.5V19h4v-5"/></svg></span><span><strong>Mitteilungen</strong><small>Informationen veröffentlichen</small></span></button>
+          <button class="trainer-dashboard-tile" type="button" data-trainer-nav="profile"><span class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></span><span><strong>Mein Profil</strong><small>Persönliche Angaben</small></span></button>
+        </div>
       </main>
     </section>
+
+    <section class="app-screen portal-screen trainer-screen" id="trainer-participation" hidden aria-labelledby="trainer-participation-title">
+      <header class="portal-header trainer-sub-header"><button class="calendar-back" type="button" data-trainer-dashboard><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Zum Dashboard</button><div class="calendar-header-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 21c0-4 2.5-7 6-7s6 3 6 7M13 15c4-1 8 2 8 6"/></svg></div></header>
+      <main class="trainer-sub-main">
+        <div class="trainer-intro"><p class="eyebrow">TRAINERBEREICH</p><h1 id="trainer-participation-title">Teilnahmeübersicht</h1><p>Verwalte die Teilnahmen deiner Trainingsmitglieder.</p></div>
+        <section class="trainer-training-summary" id="trainer-participation-summary"></section>
+        <div class="trainer-stat-grid" id="trainer-participation-stats"></div>
+        <section class="trainer-member-card">
+          <h2>Trainingsmitglieder</h2>
+          <input class="trainer-search" id="trainer-member-search" type="search" placeholder="Mitglied suchen …" aria-label="Mitglied suchen" />
+          <div class="trainer-member-filters" role="group" aria-label="Teilnahmestatus filtern"><button class="is-active" type="button" data-trainer-status-filter="all">Alle</button><button type="button" data-trainer-status-filter="attending">Angemeldet</button><button type="button" data-trainer-status-filter="declined">Abgemeldet</button><button type="button" data-trainer-status-filter="open">Offen</button></div>
+          <div class="trainer-member-list" id="trainer-member-list"></div>
+        </section>
+      </main>
+    </section>
+
+    <section class="app-screen portal-screen trainer-screen" id="trainer-calendar" hidden aria-labelledby="trainer-calendar-title">
+      <header class="portal-header trainer-sub-header"><button class="calendar-back" type="button" data-trainer-dashboard><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Zum Dashboard</button><div class="calendar-header-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></div></header>
+      <main class="trainer-sub-main">
+        <div class="trainer-intro"><p class="eyebrow">TRAINERBEREICH</p><h1 id="trainer-calendar-title">Trainingskalender</h1><p>Plane deine Trainings und verwalte besondere Trainingseinheiten.</p></div>
+        <button class="trainer-primary-button trainer-create-special" id="trainer-create-special" type="button">＋ Spezialtraining erstellen</button>
+        <section class="trainer-calendar-card">
+          <div class="trainer-calendar-toolbar"><button type="button" id="trainer-previous-month" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div><select id="trainer-calendar-month" aria-label="Monat"></select><select id="trainer-calendar-year" aria-label="Jahr"></select></div><button type="button" id="trainer-next-month" aria-label="Nächster Monat"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+          <div class="trainer-calendar-weekdays" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+          <div class="trainer-calendar-grid" id="trainer-calendar-grid" role="grid" aria-label="Trainingskalender"></div>
+          <div class="trainer-calendar-legend"><span><i class="location-dot location-frauenfeld"></i>Frauenfeld</span><span><i class="location-dot location-pfaeffikon"></i>Pfäffikon</span><span><i class="location-dot location-turbenthal"></i>Turbenthal</span><span>☆ Spezialtraining</span><span class="trainer-cancelled-mark">× Abgesagt</span></div>
+        </section>
+        <section class="trainer-calendar-detail" id="trainer-calendar-detail"></section>
+        <section class="trainer-upcoming-absences"><h2>Bevorstehende längere Abwesenheiten</h2><div id="trainer-upcoming-absences"></div></section>
+      </main>
+    </section>
+
+    <section class="app-screen portal-screen trainer-screen" id="trainer-notifications" hidden aria-labelledby="trainer-notifications-title">
+      <header class="portal-header trainer-sub-header"><button class="calendar-back" type="button" data-trainer-dashboard><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Zum Dashboard</button><div class="calendar-header-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 17-6v12L3 11Z"/><path d="M7 12.5V19h4v-5"/></svg></div></header>
+      <main class="trainer-sub-main">
+        <div class="trainer-intro"><p class="eyebrow">TRAINERBEREICH</p><h1 id="trainer-notifications-title">Mitteilungen</h1><p>Informiere deine Trainingsmitglieder zentral und zuverlässig.</p></div>
+        <section class="trainer-message-form-card"><h2><span class="trainer-form-icon">✎</span> Neue Mitteilung</h2><form id="trainer-message-form" novalidate><label>Titel *<input id="trainer-message-title" type="text" maxlength="100" placeholder="Titel der Mitteilung" required /></label><label>Kategorie *<select id="trainer-message-category"><option>Allgemeine Information</option><option>Trainingsänderung</option><option>Trainingsausfall</option><option>Spezialtraining</option><option>Veranstaltung oder Wettkampf</option></select></label><label>Empfänger<select id="trainer-message-target"><option>Alle Standorte</option><option>Frauenfeld</option><option>Pfäffikon</option><option>Turbenthal</option></select></label><label>Mitteilungstext *<textarea id="trainer-message-body" rows="5" maxlength="1200" placeholder="Was möchtest du deinen Trainingsmitgliedern mitteilen?" required></textarea></label><label>Benötigte Ausrüstung <span>(optional)</span><input id="trainer-message-equipment" type="text" maxlength="160" placeholder="z. B. Laufschuhe" /></label><p class="form-error" id="trainer-message-error" role="alert" hidden></p><div class="trainer-message-actions"><button type="button" id="trainer-message-preview">◎ Vorschau</button><button class="trainer-primary-button" type="submit">Mitteilung veröffentlichen</button></div></form></section>
+        <section class="trainer-published"><h2>Veröffentlichte Mitteilungen</h2><div id="trainer-published-list"></div></section>
+      </main>
+    </section>
+
+    <section class="app-screen portal-screen trainer-screen" id="trainer-profile" hidden aria-labelledby="trainer-profile-title">
+      <header class="portal-header trainer-sub-header"><button class="calendar-back" type="button" data-trainer-dashboard><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Zum Dashboard</button><div class="calendar-header-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></div></header>
+      <main class="trainer-sub-main"><div class="trainer-intro"><p class="eyebrow">TRAINERBEREICH</p><h1 id="trainer-profile-title">Mein Profil</h1><p>Deine persönlichen Trainerinformationen.</p></div><article class="trainer-profile-card"><div class="trainer-profile-identity"><div class="trainer-profile-avatar">BK</div><h2>Bunni Kuhn</h2><p>Trainer</p></div><dl class="trainer-profile-fields"><div><dt>Vorname</dt><dd>Bunni</dd></div><div><dt>Nachname</dt><dd>Kuhn</dd></div><div><dt>Zugehörige Trainingsstandorte</dt><dd><span><i class="location-dot location-frauenfeld"></i>Frauenfeld</span><span><i class="location-dot location-pfaeffikon"></i>Pfäffikon</span><span><i class="location-dot location-turbenthal"></i>Turbenthal</span></dd></div><div><dt>Benutzerrolle</dt><dd>Trainer</dd></div></dl><aside class="trainer-permission-note"><strong>Zugriffsberechtigungen</strong><p>Du verwaltest Trainings und Teilnahmen deiner zugewiesenen Standorte. Die Berechtigungen werden in diesem Prototyp simuliert.</p></aside><button class="trainer-profile-logout" type="button" data-logout data-logout-public>Abmelden (Logout)</button></article></main>
+    </section>
+
+    <dialog class="trainer-dialog" id="trainer-status-dialog"><form method="dialog"><button class="trainer-dialog-close" value="cancel" aria-label="Schliessen">×</button><p class="eyebrow">TEILNAHMESTATUS</p><h2 id="trainer-status-member">Mitglied bearbeiten</h2><label>Status<select id="trainer-status-select"><option value="attending">Angemeldet</option><option value="declined">Abgemeldet</option><option value="open">Offen</option></select></label><div class="trainer-dialog-actions"><button value="cancel">Abbrechen</button><button class="trainer-primary-button" id="trainer-status-save" value="default">Speichern</button></div></form></dialog>
+    <dialog class="trainer-dialog" id="trainer-special-dialog"><form id="trainer-special-form" novalidate><button class="trainer-dialog-close" type="button" data-close-special aria-label="Schliessen">×</button><p class="eyebrow">TRAININGSKALENDER</p><h2>Spezialtraining erstellen</h2><label>Titel<input id="trainer-special-title" type="text" maxlength="100" required /></label><label>Datum<input id="trainer-special-date" type="date" required /></label><div class="trainer-dialog-grid"><label>Beginn<input id="trainer-special-start" type="time" required /></label><label>Ende<input id="trainer-special-end" type="time" required /></label></div><label>Standort<select id="trainer-special-location"><option>Frauenfeld</option><option>Pfäffikon</option><option>Turbenthal</option></select></label><label>Benötigte Ausrüstung <span>(optional)</span><input id="trainer-special-equipment" type="text" maxlength="160" /></label><p class="form-error" id="trainer-special-error" role="alert" hidden></p><div class="trainer-dialog-actions"><button type="button" data-close-special>Abbrechen</button><button class="trainer-primary-button" type="submit">Spezialtraining speichern</button></div></form></dialog>
+    <dialog class="trainer-dialog" id="trainer-cancel-dialog"><form method="dialog"><button class="trainer-dialog-close" value="cancel" aria-label="Schliessen">×</button><p class="eyebrow">SICHERHEITSABFRAGE</p><h2>Training wirklich absagen?</h2><p id="trainer-cancel-description"></p><label>Grund <span>(optional)</span><input id="trainer-cancel-reason" type="text" maxlength="200" placeholder="z. B. Hallenbelegung" /></label><div class="trainer-cancel-flow"><span>Kalender als abgesagt markieren</span><span>Automatische Mitteilung erstellen</span><span>Weitere Anmeldungen sperren</span></div><div class="trainer-dialog-actions"><button value="cancel">Abbrechen</button><button class="trainer-danger-button" id="trainer-confirm-cancel" value="default">Training absagen</button></div></form></dialog>
+    <dialog class="trainer-dialog" id="trainer-message-preview-dialog"><form method="dialog"><button class="trainer-dialog-close" value="cancel" aria-label="Schliessen">×</button><p class="eyebrow">VORSCHAU</p><div id="trainer-message-preview-content"></div><div class="trainer-dialog-actions"><button class="trainer-primary-button" value="default">Vorschau schliessen</button></div></form></dialog>
 
     <dialog class="confirm-dialog" id="reset-dialog" aria-labelledby="reset-title">
       <div class="confirm-symbol" aria-hidden="true">?</div>
