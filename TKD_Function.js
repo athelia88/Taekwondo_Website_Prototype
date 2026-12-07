@@ -12,14 +12,15 @@ const MONTH_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli
 const TRAINING_SCHEDULE = {
   1: [
     { location: 'Pfäffikon', time: '19:00 Uhr', color: 'pfaeffikon' },
-    { location: 'Gelb', time: '19:15 Uhr', color: 'gelb' },
+    { location: 'Frauenfeld', time: '19:15 Uhr', color: 'frauenfeld' },
   ],
   2: [],
   3: [
     { location: 'Pfäffikon', time: '19:00 Uhr', color: 'pfaeffikon' },
+    { location: 'Frauenfeld', time: '19:15 Uhr', color: 'frauenfeld' },
     { location: 'Turbenthal', time: '14:15 Uhr', color: 'turbenthal' },
   ],
-  4: [{ location: 'Gelb', time: '18:30 Uhr', color: 'gelb' }],
+  4: [{ location: 'Frauenfeld', time: '18:30 Uhr', color: 'frauenfeld' }],
   5: [{ location: 'Turbenthal', time: '17:00 Uhr', color: 'turbenthal' }],
   6: [],
   0: [],
@@ -1078,9 +1079,9 @@ function getAbsenceHistory() {
   if (entries.length === 0) {
     return [
       { date: '2026-12-02', location: 'Pfäffikon', status: 'Abgemeldet', demo: true },
-      { date: '2026-11-23', location: 'Gelb', status: 'Abgemeldet', demo: true },
+      { date: '2026-11-23', location: 'Frauenfeld', status: 'Abgemeldet', demo: true },
       { date: '2026-11-18', location: 'Turbenthal', status: 'Abgemeldet', demo: true },
-      { date: '2026-11-05', location: 'Gelb', status: 'Abgemeldet', demo: true },
+      { date: '2026-11-05', location: 'Frauenfeld', status: 'Abgemeldet', demo: true },
     ];
   }
   return entries.sort((a, b) => b.date.localeCompare(a.date));
@@ -1137,7 +1138,7 @@ function getMemberNotificationLocations() {
   const selectedLocations = Object.values(settings?.days || {})
     .map((entry) => entry?.location)
     .filter(Boolean);
-  return selectedLocations.length ? [...new Set(selectedLocations)] : ['Pfäffikon', 'Gelb', 'Turbenthal'];
+  return selectedLocations.length ? [...new Set(selectedLocations)] : ['Pfäffikon', 'Frauenfeld', 'Turbenthal'];
 }
 
 function getRelevantNotifications() {
