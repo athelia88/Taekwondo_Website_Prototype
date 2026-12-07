@@ -695,6 +695,8 @@ body.portal-active { background: #f3f4f5; }
 .trainer-profile-avatar { width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; color: #9b6100; background: #fff1d2; font-size: 2rem; font-weight: 900; }
 .trainer-profile-identity h2 { margin: 8px 0 0; font-size: 2rem; }
 .trainer-profile-identity p { margin: 0; color: var(--muted); }
+.trainer-profile-belt { width: 180px; height: 65px; margin-top: 8px; }
+.trainer-profile-rank { font-size: 1rem; }
 .trainer-profile-fields { margin: 0; }
 .trainer-profile-fields > div { display: grid; gap: 7px; padding: 18px 0; border-bottom: 1px solid #e1e4e6; }
 .trainer-profile-fields dt { color: #717b83; font-size: .85rem; }
